@@ -1,0 +1,446 @@
+---
+name: Arma tu pogo
+description: Rock Editorial Premium — cartelera contemporánea de recitales y backstage operativo para la escena independiente de Rosario y Gran Rosario.
+colors:
+  canvas: "#0D0D0C"
+  surface: "#171716"
+  surface-elevated: "#222221"
+  surface-hover: "#2B2B29"
+  border-subtle: "#363633"
+  border-control: "#7D7A74"
+  foreground: "#F4EFE6"
+  muted-foreground: "#A5A29C"
+  subtle-foreground: "#98958F"
+  disabled-foreground: "#787570"
+  paper-light: "#F4EFE6"
+  ink-dark: "#0D0D0C"
+  brand-red: "#ED1C24"
+  primary-action: "#B5121A"
+  primary-action-hover: "#9A0F16"
+  primary-action-active: "#820C12"
+  signal-red: "#FF5C61"
+  signal-red-hover: "#FF8084"
+  focus-ring: "#FF5C61"
+  success-text: "#4ADE80"
+  success-bg: "#0D2818"
+  success-border: "#1E5631"
+  warning-text: "#FBBF24"
+  warning-bg: "#2B1F07"
+  warning-border: "#78530E"
+  danger-text: "#FF6B70"
+  danger-bg: "#2D0E12"
+  danger-border: "#7F1D24"
+  info-text: "#7DD3FC"
+  info-bg: "#0C2233"
+  info-border: "#1D4E73"
+typography:
+  display:
+    fontFamily: "var(--font-bebas-neue), Impact, sans-serif"
+    fontSize: "clamp(3rem, 6.2vw, 5.25rem)"
+    fontWeight: 400
+    lineHeight: 0.92
+    letterSpacing: "0.02em"
+  headline:
+    fontFamily: "var(--font-bebas-neue), Impact, sans-serif"
+    fontSize: "clamp(2rem, 3.6vw, 3rem)"
+    fontWeight: 400
+    lineHeight: 0.96
+    letterSpacing: "0.025em"
+  title:
+    fontFamily: "var(--font-bebas-neue), Impact, sans-serif"
+    fontSize: "clamp(1.35rem, 2vw, 1.75rem)"
+    fontWeight: 400
+    lineHeight: 1.05
+    letterSpacing: "0.025em"
+  body:
+    fontFamily: "var(--font-geist-sans), system-ui, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 400
+    lineHeight: 1.55
+    letterSpacing: "0em"
+  body-sm:
+    fontFamily: "var(--font-geist-sans), system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.5
+    letterSpacing: "0em"
+  label:
+    fontFamily: "var(--font-geist-sans), system-ui, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 600
+    lineHeight: 1.3
+    letterSpacing: "0.08em"
+  mono:
+    fontFamily: "var(--font-geist-mono), ui-monospace, monospace"
+    fontSize: "0.875rem"
+    fontWeight: 500
+    lineHeight: 1.4
+    letterSpacing: "0.02em"
+rounded:
+  none: "0px"
+  xs: "2px"
+  sm: "4px"
+  md: "6px"
+spacing:
+  1: "4px"
+  2: "8px"
+  3: "12px"
+  4: "16px"
+  5: "20px"
+  6: "24px"
+  8: "32px"
+  10: "40px"
+  12: "48px"
+  16: "64px"
+components:
+  button-primary:
+    backgroundColor: "{colors.primary-action}"
+    textColor: "{colors.foreground}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.sm}"
+    padding: "10px 18px"
+  button-primary-hover:
+    backgroundColor: "{colors.primary-action-hover}"
+    textColor: "{colors.foreground}"
+  button-primary-active:
+    backgroundColor: "{colors.primary-action-active}"
+    textColor: "{colors.foreground}"
+  button-secondary:
+    backgroundColor: "{colors.surface-elevated}"
+    textColor: "{colors.foreground}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.sm}"
+    padding: "10px 18px"
+  button-ghost:
+    backgroundColor: "transparent"
+    textColor: "{colors.muted-foreground}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.sm}"
+    padding: "10px 14px"
+  input-field:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.foreground}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.sm}"
+    padding: "10px 14px"
+  price-chip:
+    backgroundColor: "{colors.paper-light}"
+    textColor: "{colors.ink-dark}"
+    typography: "{typography.mono}"
+    rounded: "{rounded.xs}"
+    padding: "6px 12px"
+  event-card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.md}"
+    padding: "16px"
+---
+
+# Design System: Arma tu pogo
+
+## Overview
+
+**Creative North Star: "Rock Editorial Premium"**
+
+Arma tu pogo une dos momentos reales de la música independiente de Rosario y Gran Rosario dentro de una sola identidad visual: la calle y el escenario en vivo (**Cartelera & Fanzine Contemporáneo** en superficies públicas), y la organización rigurosa detrás de escena (**Backstage & Rider Técnico** en superficies privadas). El mockup aprobado (`docs/design/references/home-rock-editorial-premium.png`) constituye la referencia visual principal del producto y demuestra que una plataforma rockera puede sentirse auténtica, energética y contemporánea sin caer en clichés (llamas, neón, calaveras gratuitas, texturas ilegibles) ni en la estética genérica de dashboards SaaS oscuros.
+
+Ambas caras comparten los mismos tokens de color, la misma arquitectura de contenedor, los mismos controles interactivos y la misma jerarquía tipográfica. Lo que cambia entre lo público y lo privado es el **volumen expresivo**: las páginas públicas dan protagonismo a la fotografía real en vivo, a los flyers originales de los eventos, a titulares de alto impacto y a acentos puntuales inspirados en papel impreso y serigrafía; las áreas privadas silencian toda decoración para priorizar lectura veloz, tablas estructuradas, estados inequívocos y acciones contextuales sin fricción.
+
+**Key Characteristics:**
+- **Una sola marca en dos registros:** misma paleta carbón mate + crema papel + rojo de señal, con acento editorial en público y precisión operativa en privado.
+- **Autenticidad material sin ruido:** los recursos de papel rasgado y grano serigráfico aparecen únicamente en hitos editoriales públicos, nunca detrás de tablas, formularios o negociaciones.
+- **Respeto absoluto por el contenido real:** el logo púa original es invariable, los flyers cargados por organizadores se muestran íntegros sin recortar información clave, y toda la interfaz usa español argentino con voseo.
+- **Contraste objetivo WCAG 2.1 AA en diseño:** cada combinación de tokens fue calculada matemáticamente; el cumplimiento integral de WCAG solo se declarará tras verificar la implementación renderizada en navegador y con teclado/lector de pantalla.
+
+---
+
+## Colors
+
+Una paleta sobria de carbón mate cálido y papel hueso que absorbe el protagonismo de los flyers y la fotografía en vivo, con tres roles diferenciados de rojo para proteger la legibilidad y la jerarquía.
+
+### Primary (Sistema de Rojos por Rol)
+- **Brand Red (`brand-red`)** (`#ED1C24`): rojo de identidad presente en el logo original. **Restringido por contraste:** solo se usa en elementos gráficos de marca, bordes/filetes estructurales, íconos grandes y bloques de texto display grande (≥24px regular o ≥18.66px bold, como el resaltado editorial de papel rasgado con tinta `#0D0D0C`). Nunca en texto chico ni fondo de botones con texto normal.
+- **Primary Action (`primary-action`)** (`#B5121A`): rojo carmesí profundo para botones primarios (`Registrarse`, `Buscar fechas`, `Confirmar`, `Enviar oferta`). Garantiza **5.98:1** con tinta `#F4EFE6`. Estados: Hover `primary-action-hover` (`#9A0F16`, **7.47:1**), Active `primary-action-active` (`#820C12`, **9.12:1**).
+- **Signal Red (`signal-red`)** (`#FF5C61`): rojo luminoso calibrado para legibilidad sobre fondos oscuros. Se usa en kickers editoriales (`ROSARIO · ESCENA INDEPENDIENTE`), sellos de fecha/horario en tarjetas (`DOM, 06 DE DIC · 17:00 HS`), enlaces textuales de acento y anillo de foco (`focus-ring`). Hover: `signal-red-hover` (`#FF8084`).
+
+### Neutral (Superficies, Tintas y Papel)
+- **Canvas (`canvas`)** (`#0D0D0C`): fondo base mate de toda la aplicación. Reemplaza `bg-slate-950`, `bg-black` y `#090909`.
+- **Surface (`surface`)** (`#171716`): superficie principal de tarjetas, paneles, modales, filas de tabla e inputs en reposo.
+- **Surface Elevated (`surface-elevated`)** (`#222221`): cabeceras de tabla, botones secundarios, paneles elevados y menús desplegables (`NotificationBell`).
+- **Surface Hover (`surface-hover`)** (`#2B2B29`): estado hover de filas de tabla, botones secundarios/ghost e ítems interactivos.
+- **Border Subtle (`border-subtle`)** (`#363633`): divisores horizontales, líneas de grilla y contorno de tarjetas estáticas.
+- **Border Control (`border-control`)** (`#7D7A74`): borde mínimo obligatorio para controles interactivos (inputs, selects, textareas, checkboxes/radios sin marcar, botones secundarios), superando WCAG 1.4.11 (≥3:1) incluso sobre `surface-hover` (**3.32:1**).
+- **Foreground (`foreground`)** (`#F4EFE6`): tinta principal crema cálido para titulares, cuerpo y valores clave.
+- **Muted Foreground (`muted-foreground`)** (`#A5A29C`): texto secundario, metadatos de lugar/dirección, descripciones y navegación inactiva.
+- **Subtle Foreground (`subtle-foreground`)** (`#98958F`): placeholders de inputs, timestamps relativos, encabezados de columna y aclaraciones auxiliares, manteniendo ≥4.5:1 incluso sobre `surface-hover` (**4.75:1**).
+- **Disabled Foreground (`disabled-foreground`)** (`#787570`): texto de controles deshabilitados (combinado con `cursor-not-allowed` y `opacity: 0.6`).
+- **Paper Light (`paper-light`)** (`#F4EFE6`) + **Ink Dark (`ink-dark`)** (`#0D0D0C`): par de alto contraste inspirado en papel impreso para chips informativos de precio de entrada (`$10.000`, `GRATIS`) y bandas editoriales de título (`PRÓXIMAS FECHAS`).
+
+### Semantic (Estados de Negocio y Feedback)
+- **Success:** texto `success-text` (`#4ADE80`), fondo `success-bg` (`#0D2818`), borde `success-border` (`#1E5631`). Usado en `PUBLICADO`, `ACORDADO`, `ACEPTADA`, `COMPLETADO` y confirmaciones de acción.
+- **Warning:** texto `warning-text` (`#FBBF24`), fondo `warning-bg` (`#2B1F07`), borde `warning-border` (`#78530E`). Usado en `PENDIENTE` (postulación en espera) y avisos no bloqueantes (ej. fechas bloqueadas por contratos activos).
+- **Danger:** texto `danger-text` (`#FF6B70`), fondo `danger-bg` (`#2D0E12`), borde `danger-border` (`#7F1D24`). Usado en `CANCELADO`, `RECHAZADA`, errores de validación y alertas destructivas.
+- **Info / Active Negotiation:** texto `info-text` (`#7DD3FC`), fondo `info-bg` (`#0C2233`), borde `info-border` (`#1D4E73`). Usado en `NEGOCIANDO` y `PROPUESTA` (oferta vigente), diferenciándolos claramente de los estados históricos inactivos (`CANCELADA`, `CONTRAOFERTADA`, que usan neutro `muted-foreground` sobre `surface-elevated`).
+
+### Validación matemática de contraste (objetivo WCAG 2.1 AA, pendiente de verificación renderizada)
+
+| Combinación | Hex A / Hex B | Ratio exacto | Nivel teórico | Uso permitido |
+|---|---|---:|---|---|
+| `foreground` sobre `canvas` | `#F4EFE6` / `#0D0D0C` | **16.98:1** | AAA | Todo texto y titular |
+| `foreground` sobre `surface` | `#F4EFE6` / `#171716` | **15.66:1** | AAA | Texto en cards, inputs y tablas |
+| `foreground` sobre `surface-elevated` | `#F4EFE6` / `#222221` | **13.90:1** | AAA | Botones secundarios y popovers |
+| `foreground` sobre `surface-hover` | `#F4EFE6` / `#2B2B29` | **12.39:1** | AAA | Hover en filas, botones y menús |
+| `muted-foreground` sobre `surface` | `#A5A29C` / `#171716` | **7.05:1** | AAA | Subtítulos, metadatos, tabs inactivos |
+| `muted-foreground` sobre `surface-hover` | `#A5A29C` / `#2B2B29` | **5.57:1** | AA | Texto secundario en estado hover |
+| `subtle-foreground` sobre `canvas` | `#98958F` / `#0D0D0C` | **6.51:1** | AA | Texto auxiliar sobre fondo base |
+| `subtle-foreground` sobre `surface` | `#98958F` / `#171716` | **6.01:1** | AA | Placeholders y labels de tabla |
+| `subtle-foreground` sobre `surface-elevated` | `#98958F` / `#222221` | **5.33:1** | AA | Metadatos en paneles elevados |
+| `subtle-foreground` sobre `surface-hover` | `#98958F` / `#2B2B29` | **4.75:1** | AA | Metadatos en filas hover |
+| `foreground` sobre `primary-action` | `#F4EFE6` / `#B5121A` | **5.98:1** | AA | Botones primarios de cualquier tamaño |
+| `foreground` sobre `primary-action-hover` | `#F4EFE6` / `#9A0F16` | **7.47:1** | AAA | Hover botón primario |
+| `foreground` sobre `primary-action-active` | `#F4EFE6` / `#820C12` | **9.12:1** | AAA | Active botón primario |
+| `foreground` sobre `brand-red` | `#F4EFE6` / `#ED1C24` | **3.83:1** | **Solo ≥24px / UI** | **Prohibido en botones y texto normal** |
+| `ink-dark` sobre `brand-red` | `#0D0D0C` / `#ED1C24` | **4.44:1** | **Solo ≥24px / 18.66px bold** | Resaltado display (`POGO?`) ≥48px |
+| `ink-dark` sobre `paper-light` | `#0D0D0C` / `#F4EFE6` | **16.98:1** | AAA | Chips de precio (`$10.000`, `GRATIS`) y banda editorial |
+| `signal-red` sobre `canvas` | `#FF5C61` / `#0D0D0C` | **6.44:1** | AA | Kickers, links y foco sobre fondo base |
+| `signal-red` sobre `surface` | `#FF5C61` / `#171716` | **5.94:1** | AA | Fechas en cards, labels destacados, links |
+| `signal-red` sobre `surface-elevated` | `#FF5C61` / `#222221` | **5.27:1** | AA | Enlaces/indicadores en popovers |
+| `signal-red` sobre `surface-hover` | `#FF5C61` / `#2B2B29` | **4.70:1** | AA | Enlaces/señales en filas hover |
+| `signal-red-hover` sobre `surface` | `#FF8084` / `#171716` | **7.41:1** | AAA | Hover enlaces de acento |
+| `focus-ring` sobre `canvas` / `surface` / `elevated` | `#FF5C61` / fondos | **5.27–6.44:1** | AA UI | Anillo de foco visible (`outline: 2px`) |
+| `border-control` sobre `canvas` | `#7D7A74` / `#0D0D0C` | **4.54:1** | AA UI | Controles sobre fondo base |
+| `border-control` sobre `surface` | `#7D7A74` / `#171716` | **4.19:1** | AA UI (≥3:1) | Bordes de inputs, radios y botones secundarios |
+| `border-control` sobre `surface-elevated` | `#7D7A74` / `#222221` | **3.72:1** | AA UI (≥3:1) | Controles sobre superficie elevada |
+| `border-control` sobre `surface-hover` | `#7D7A74` / `#2B2B29` | **3.32:1** | AA UI (≥3:1) | Controles en estado hover |
+| `border-subtle` sobre `canvas` | `#363633` / `#0D0D0C` | **1.60:1** | Solo decorativo | Divisores y grillas no interactivas |
+| `success-text` sobre `success-bg` | `#4ADE80` / `#0D2818` | **9.04:1** | AAA | Badges y alertas de éxito |
+| `warning-text` sobre `warning-bg` | `#FBBF24` / `#2B1F07` | **9.66:1** | AAA | Badges y alertas pendientes |
+| `danger-text` sobre `danger-bg` | `#FF6B70` / `#2D0E12` | **6.41:1** | AA | Badges y errores destructivos |
+| `info-text` sobre `info-bg` | `#7DD3FC` / `#0C2233` | **9.75:1** | AAA | Badges de negociación activa |
+
+### Named Rules
+**The Three-Red Discipline Rule.** `#ED1C24` pertenece a la marca y al impacto display; `#B5121A` a las acciones primarias; `#FF5C61` a señales textuales y foco sobre oscuro. Intercambiarlos rompe contraste y degrada la jerarquía.
+
+**The Chromatic Restraint Guide.** Como guía de composición de interfaz, el rojo en controles, fondos de UI y señales debe mantenerse contenido (aprox. ≤10% de la cromática de la interfaz) para que conserve fuerza de foco. Esta guía **no** restringe el contenido rojo presente en fotografías de recitales, flyers de bandas o elementos editoriales puntuales.
+
+**The Native Dark Control Rule.** `:root` declara `color-scheme: dark` para que inputs nativos (`datetime-local`, `search`, scrollbars, radios y checkboxes) jamás rendericen cajas blancas estridentes sobre `#171716`.
+
+---
+
+## Typography
+
+**Display Font:** `Bebas Neue` (`--font-bebas-neue` en `app/layout.tsx`, fallback: `Impact, sans-serif`)  
+**Body & UI Font:** `Geist` (`--font-geist-sans` en `app/layout.tsx`, fallback: `system-ui, sans-serif`)  
+**Numeric / Mono Font:** `Geist Mono` (`--font-geist-mono` en `app/layout.tsx`, fallback: `ui-monospace, monospace`)  
+**Retiro progresivo:** `Barlow Condensed` (`--font-barlow-condensed`) queda deprecada como fuente de cuerpo y UI; se retirará progresivamente de `.atp-page`, `.home-typography` y `app/layout.tsx` durante la implementación. En `@theme inline` (`app/globals.css`), `--font-body` pasará a apuntar a `var(--font-geist-sans)`.
+
+**Character:** contraste nítido entre la energía vertical de afiche de `Bebas Neue` y la precisión contemporánea, abierta y legible de `Geist`. `Geist Mono` aporta lectura instantánea de montos, horarios y cupos en el registro técnico.
+
+### Reproducción del carácter tipográfico del mockup sin nuevas dependencias
+En el mockup aprobado, los titulares de impacto (`¿CUÁL ES TU PRÓXIMO POGO?`, `PRÓXIMAS FECHAS`) muestran un gesto inclinado y compacto. Se reproduce **sin instalar fuentes adicionales** usando `Bebas Neue` con:
+- `line-height: 0.92` y `letter-spacing: 0.02em` en mayúsculas.
+- Inclinación óptica **suave y contenida** (máximo `skewX(-4deg)` a `-5deg` únicamente en el bloque titular hero y en la cinta de papel editorial), siempre acompañada de **padding horizontal compensatorio** (`padding-inline: 0.15em`) y `overflow: visible` en el contenedor de texto para **no deformar ni recortar caracteres** (especialmente `¿`, `?`, `P`, `S` y acentos). Prohibido aplicar inclinación en títulos de tarjetas, tablas o dashboards.
+- En la palabra destacada del hero (`POGO?`), `Bebas Neue` en `ink-dark` (`#0D0D0C`) sobre recorte `brand-red` (`#ED1C24`) con aire suficiente para que la signos de interrogación nunca toquen el borde.
+
+### Hierarchy
+- **Display** (`Bebas Neue`, 400, `clamp(3rem, 6.2vw, 5.25rem)`, `line-height: 0.92`, uppercase): exclusivo del `h1` hero en Home.
+- **Headline** (`Bebas Neue`, 400, `clamp(2rem, 3.6vw, 3rem)`, `line-height: 0.96`, uppercase): títulos `h1` de páginas internas (`/events`, `/projects`, detalles, dashboards) y bandas editoriales (`PRÓXIMAS FECHAS`).
+- **Title** (`Bebas Neue`, 400, `clamp(1.35rem, 2vw, 1.75rem)`, `line-height: 1.05`, uppercase): nombres de eventos en cards, nombres de proyectos musicales y títulos de secciones/modales.
+- **Subhead / UI Heading** (`Geist`, 600, `1rem`–`1.125rem`, `line-height: 1.35`, sentence case): subtítulos operativos, títulos de sub-bloques en dashboards, ítems de los 4 pilares y cabeceras de notificación.
+- **Body** (`Geist`, 400, `0.9375rem` / 15px, `line-height: 1.55`, medida máxima `65ch`): descripciones de eventos, biografías de proyectos, mensajes de postulación y negociación.
+- **Body Small** (`Geist`, 400–500, `0.875rem` / 14px, `line-height: 1.5`): celdas de tabla, navegación, inputs, botones y estados vacíos.
+- **Label / Kicker** (`Geist`, 600, `0.75rem` / 12px, `letter-spacing: 0.08em`, uppercase): kickers de sección, labels de formulario, encabezados de tabla y badges.
+- **Mono / Data** (`Geist Mono`, 500–700, `0.8125rem`–`0.9375rem`, `font-variant-numeric: tabular-nums`): precios de entrada (`$10.000`, `GRATIS`), cachés (`$50.000`), fechas/horarios 24h (`17:00 HS`), cupos (`1/3`) y numeración editorial (`01`, `02`).
+
+### Named Rules
+**The Display-Never-Works Rule.** `Bebas Neue` jamás se usa para párrafos, inputs, selects, celdas de tabla, mensajes de error ni etiquetas de botones largos. En superficies privadas su uso se limita al título principal de pantalla y encabezados de sección.
+
+**The 24-Hour Tabular Rule.** Toda hora se formatea en 24h sin `a. m. / p. m.` (`17:00 hs` o `17:00 HS`), toda fecha capitaliza solo la primera letra (`Domingo 6 de diciembre`), y todo monto o cupo usa `tabular-nums` para alinear columnas sin saltos.
+
+---
+
+## Layout
+
+### Contenedor maestro y corrección del bug actual
+- **Ancho máximo unificado:** `max-width: 80rem` (`1280px`) con `width: 100%`, `padding-inline: clamp(1rem, 3vw, 2rem)` y `margin-inline: auto`.
+- **Regla de implementación crítica:** definir `max-width` y `width: 100%` en una única clase de contenedor (nunca combinar `width: min(...)` en `@layer components` con `w-full` en utilities). `Navbar`, `Footer`, páginas públicas, páginas de detalle y ambos dashboards comparten exactamente el mismo eje vertical izquierdo y derecho.
+
+### Escala de espaciado (múltiplos de 4px)
+- Micro (icono-texto, label-input): `4px`–`8px` (`spacing.1`–`spacing.2`).
+- Intra-componente (padding de cards, gap entre campos): `12px`–`20px` (`spacing.3`–`spacing.5`).
+- Entre bloques operativos (dashboards): `24px`–`32px` (`spacing.6`–`spacing.8`).
+- Entre secciones editoriales (superficies públicas): `40px`–`64px` (`spacing.10`–`spacing.16`).
+
+### Comportamiento de grillas según volumen real de datos (0, 1, 2 o 3+ eventos)
+- **Prohibido centrar grillas incompletas con columnas fijas angostas** (se elimina `repeat(3, minmax(0, 16.875rem))` + `justify-content: center`).
+- **Home — Cartelera editorial (`EventCard` variante horizontal):**
+  - `0 eventos`: estado vacío editorial a ancho controlado (`max-width: 34rem`) con copy claro y acción de recuperación (limpiar filtros o volver).
+  - `1 evento`: tarjeta horizontal destacada (`max-width: 44rem`, alineada al eje izquierdo del contenedor, equilibrada sin vacío desproporcionado).
+  - `2 eventos`: `grid-template-columns: repeat(2, minmax(0, 1fr))` en `lg+`.
+  - `3+ eventos`: `grid-template-columns: repeat(3, minmax(0, 1fr))` en `xl+`, `repeat(2, minmax(0, 1fr))` en `md–lg`, `1fr` en mobile (`<768px`), siempre alineada al inicio (`justify-content: start`).
+- **`/events` — Cartelera completa y vista músico (`EventCard` / `MusicianEventCard` variante vertical `4:5`):**
+  - Grilla fluida alineada a la izquierda: `1` columna en mobile (`<640px`), `2` columnas en `sm–md`, `3` columnas en `lg` y hasta `4` columnas en `xl` (`1280px+`) usando `minmax(0, 1fr)` (sin encoger cards a `270px`).
+- **Directorio de proyectos (`/projects`):** `1` columna en mobile (`390px`), `2` columnas en tablet (`768px`), `3` columnas en desktop (`1280px+`), con altura uniforme y columna de imagen a altura completa (`h-full`) para eliminar la franja negra vacía.
+- **Páginas de detalle (`/events/[id]`, `/projects/[id]`):** layout asimétrico de 2 columnas en desktop (`minmax(0, 1fr) 22rem`), con contenido editorial a la izquierda y panel de datos + acción principal (`Postular mi banda` / `Invitar a mi evento`) visible arriba a la derecha (sticky), eliminando las secciones duplicadas.
+- **Dashboards (`/dashboard/musician`, `/dashboard/organizer`):** ancho completo dentro del contenedor `80rem`, separación por divisores `1px` y tablas responsivas sin scroll horizontal forzado.
+
+### Breakpoints normativos
+- **Mobile:** `390px` (base `<640px`, 1 columna, objetivos táctiles `min-height: 44px`, navegación compacta accesible).
+- **Tablet:** `768px` (`md`, grillas de 2 columnas, barra de búsqueda en fila).
+- **Desktop estándar:** `1024px`–`1280px` (`lg`–`xl`, grillas de 2–3 columnas, tablas en columnas reales).
+- **Desktop amplio:** `1440px` (contenedor centrado `1280px` con márgenes simétricos limpios de `80px`).
+
+---
+
+## Elevation & Depth
+
+El sistema es **plano por defecto con estratificación tonal y líneas finas (`1px`)**, sin sombras difusas ni glassmorphism. La profundidad se comunica mediante el escalón controlado entre `canvas` (`#0D0D0C`) → `surface` (`#171716`) → `surface-elevated` (`#222221`), reforzado por `border-subtle` (`#363633`).
+
+### Shadow Vocabulary
+- **Flat / Rest (`none`):** todas las tarjetas, tablas, inputs y paneles en página.
+- **Popover / Dropdown (`0 12px 32px rgba(0, 0, 0, 0.55)`):** exclusivamente en `NotificationBell` desplegado y menús flotantes.
+- **Modal / Drawer (`0 24px 64px rgba(0, 0, 0, 0.72)`):** exclusivamente en diálogos modales y paneles laterales sobre backdrop `rgba(13, 13, 12, 0.78)` (sin `backdrop-filter: blur()` pesado en superficies grandes).
+
+### Tratamiento de texturas, papel rasgado y movimiento
+- **Texturas editoriales:** grano sutil de imprenta/papel o borde rasgado en SVG liviano **reservado únicamente** al marco del Hero de Home y a la banda de título de sección editorial (`PRÓXIMAS FECHAS`). **Prohibido** aplicar `filter: blur()` sobre texturas de fondo (se elimina `.home-events-board::before` y la cadena de 7 filtros de `.home-hero-mark`). **Cero texturas** en `/dashboard/*`, `/auth/*`, tablas, formularios y modales.
+- **Movimiento:** transiciones breves y secas (`150ms–180ms cubic-bezier(0.2, 0, 0, 1)`) solo en propiedades compuestas (`color`, `background-color`, `border-color`, `opacity`, `transform`). Toda animación respeta `@media (prefers-reduced-motion: reduce)` preservando cambios de estado sin desplazamiento.
+
+### Named Rules
+**The Flat-Backstage Rule.** En superficies privadas, toda jerarquía se resuelve con tipografía, alineación, espacio y un borde `1px`. Queda prohibido anidar tarjetas dentro de tarjetas o usar sombras para separar bloques operativos.
+
+---
+
+## Shapes
+
+Geometría **firme, arquitectónica y de afiche impreso**, alejada de las cápsulas redondeadas genéricas de SaaS:
+- **Controles interactivos (`rounded.sm` = `4px`):** botones, inputs, selects, textareas, tabs tipo botón y badges de estado.
+- **Contenedores y tarjetas (`rounded.md` = `6px`):** tarjetas de eventos y proyectos, paneles, modales y dropdown de notificaciones.
+- **Etiquetas de papel impreso (`rounded.xs` = `2px`):** chips informativos de precio (`$10.000`, `GRATIS`) y etiquetas editoriales compactas.
+- **Sin píldoras `rounded-full`:** se retira `rounded-full` de `StatusBadge` (se conserva únicamente en indicadores puntuales de 8px como el punto de notificación no leída o el contador numérico circular sobre la campana).
+- **Recortes rasgados (clip-path / SVG):** exclusivamente en el resaltado de palabra clave del Hero (`POGO?`) y la cinta editorial de título de cartelera pública (`PRÓXIMAS FECHAS`). Nunca en componentes operativos ni formularios.
+
+---
+
+## Components
+
+### Navbar y Footer
+- **Carácter:** franja sólida y sobria que orienta sin competir con el contenido.
+- **Navbar:** `min-height: 64px`, fondo `canvas` (`#0D0D0C`) con borde inferior `1px solid border-subtle`, contenido alineado al contenedor `80rem`.
+  - Izquierda: logo original (`arma-tu-pogo-logo.optimized.webp`, 36–40px) + divisor vertical `1px` + wordmark `ARMA TU POGO` en `Bebas Neue` (`1.5rem`, área táctil mínima `44×44px`).
+  - Centro (público): enlaces explícitos en `Geist` `14px` medium: **Cartelera** (`/events`), **Bandas y proyectos** (`/projects`) y **¿Cómo funciona?** (ancla `/#como-funciona` hacia el bloque informativo de la Home). Estado activo marcado con tinta `foreground` y subrayado inferior `2px solid brand-red`.
+  - Derecha (no logueado): `Ingresar` (`button-ghost` en tinta `foreground`) + `Registrarse` (`button-primary`).
+  - Derecha (logueado en vista pública): `NotificationBell` + `Mi Panel` (`button-primary`) + `Cerrar sesión` (`button-ghost`, **nunca rojo primario**).
+  - Derecha (logueado en dashboard): `NotificationBell` + navegación por rol (`Buscar Fechas` o `Buscar Bandas`, `Mi Perfil`) + `Cerrar sesión` (`button-ghost`).
+  - Mobile (`390px`): menú desplegable accesible o barra limpia que mantenga accesibles **Cartelera**, **Bandas y proyectos** y **¿Cómo funciona?**.
+- **Franja de 4 pilares en Home (`#como-funciona`):** debajo de la barra de búsqueda del Hero, franja horizontal compacta dividida únicamente por filetes verticales `1px solid border-subtle` (**sin tarjetas individuales**), con los cuatro pilares del mockup (*Encontrá recitales*, *Conectá con bandas*, *Organizá eventos*, *Construí reputación*) e íconos lineales de `lucide-react`.
+- **Footer:** fondo `canvas` con borde superior `1px solid border-subtle`, 3 columnas alineadas al contenedor `80rem`: identidad + enlaces reales (**Cartelera de recitales** `/events`, **Bandas y proyectos** `/projects`, **Ingresar / Registrarse**) + descripción sobria de la escena musical independiente de Rosario y Gran Rosario (copyright en `subtle-foreground`, **6.51:1**).
+
+### Botones y Enlaces
+- **Carácter:** directos, firmes y con jerarquía inequívoca (máximo 1 botón primario por bloque o modal).
+- **Forma y tamaño:** `rounded.sm` (`4px`), **altura mínima** (`min-height: 44px` en mobile y `min-height: 40px` en desktop — **nunca `height` fija** para permitir escalado de texto al 200% y contenido multilínea sin recortes), tipografía `Geist` `600` (`14px`).
+- **Variantes:**
+  - `Primary`: fondo `primary-action` (`#B5121A`), texto `foreground` (`#F4EFE6`), hover `#9A0F16`, active `#820C12`.
+  - `Secondary`: fondo `surface-elevated` (`#222221`), borde `1px solid border-control` (`#7D7A74`), texto `foreground`, hover `surface-hover`.
+  - `Ghost`: fondo transparente, texto `muted-foreground`, hover `surface-hover` + `foreground`.
+  - `Danger (Destructivo)`: `danger-bg` (`#2D0E12`) + borde `danger-border` (`#7F1D24`) + texto `danger-text` (`#FF6B70`) para diferenciarlo visualmente del botón primario positivo. Solo en la confirmación final irreversible puede elevarse a rojo sólido con advertencia explícita.
+- **Foco y carga:** `outline: 2px solid focus-ring` (`#FF5C61`) con `outline-offset: 2px`; estado de envío con `aria-busy="true"`, deshabilitado y verbo en gerundio (`Guardando...`, `Enviando...`).
+- **Enlaces textuales:** tinta `signal-red` (`#FF5C61`) con subrayado en hover/focus, o `foreground` con flecha `→` en navegación editorial. En mobile, los links de acción aislados (ej. `Ver perfil público` en line-up) llevan estilo `Secondary` compacto o alineación izquierda explícita, nunca texto centrado suelto.
+
+### Inputs, Selects y Formularios
+- **Carácter:** operativos, nítidos y predecibles.
+- **Anatomía:** fondo `surface` (`#171716`), borde `1px solid border-control` (`#7D7A74`), `rounded.sm` (`4px`), **altura mínima `min-height: 44px`** (nunca fija), texto `foreground` en `Geist` `14px`, placeholder en `subtle-foreground` (`#98958F`).
+- **Labels:** `Geist` `600` `12px` uppercase (`letter-spacing: 0.06em`) en `muted-foreground` (`#A5A29C`) o `foreground` — **no** en rojo `#ED1C24`.
+- **Focus:** borde `signal-red` (`#FF5C61`) + `box-shadow: 0 0 0 3px rgba(255, 92, 97, 0.25)`.
+- **Error:** borde `danger-text` (`#FF6B70`) + mensaje inline debajo en `danger-text` (`13px`), conectado por `aria-describedby` y `aria-invalid="true"`.
+- **Radios y Checkboxes:** `color-scheme: dark`, `accent-color: #B5121A`, borde `border-control` en estado sin marcar y área clickeable con `min-height: 44px` en tarjetas de selección (el selector de rol en Registro aclara que el rol elegido no se modifica luego).
+- **Copy y feedback:** placeholders reales de **Rosario y Gran Rosario** (ej. `"Ej: Noche de Rock en Pichincha"`, `"Ej: Floyd / Centro Cultural Güemes"`, `"Rosario"`). Prohibido `window.alert()`; todo aviso se muestra con banner inline (`role="status"` / `role="alert"`). Al crear evento, indicar sin jerga técnica que el flyer se carga desde `Editar evento` una vez publicada la fecha.
+
+### Tarjetas de Eventos y Proyectos Musicales
+- **Arquitectura compartida de `EventCard` (dos variantes, una sola fuente de verdad):**
+  - Ambas variantes comparten tokens, tipografía (`Geist Mono` 24h en `signal-red` para fecha/hora, `Bebas Neue` para título, `Geist` para sala/dirección/ciudad), chip informativo de entrada en papel claro (`#F4EFE6` / `#0D0D0C`, `<span>` no clickeable, **jamás `<button disabled>`**) y conservación íntegra del flyer original sin recortar datos clave.
+  - **Variante horizontal editorial (Home):** inspirada directamente en el mockup aprobado: flyer `4:5` a la izquierda y metadatos + chip de precio + botón `→` (y acceso a line-up) a la derecha sobre `surface` (`#171716`, `border-subtle`, `rounded.md`). En mobile estrecho (`<420px`) puede apilarse en vertical preservando jerarquía.
+  - **Variante vertical `4:5` (`/events` — pública y vista músico `MusicianEventCard`):** flyer `4:5` arriba y bloque de metadatos abajo para escanear mayor cantidad de fechas. En vista músico incorpora badge de estado de oportunidad, caché ofrecido en `Geist Mono`, cupos (`1/3 bandas confirmadas`) y CTA `Postular mi banda`.
+- **Tarjeta de Proyecto Musical (`ProjectCard`):**
+  - Misma superficie (`surface`, `1px solid border-subtle`, `rounded.md`).
+  - La columna de imagen cubre el **100% de la altura de la tarjeta** (`h-full`, eliminando la franja negra vacía) con placeholder editorial legible (`subtle-foreground` ≥6:1).
+  - En variante dashboard ocupa el ancho natural de la grilla sin `max-w-[27.5rem]` arbitrario.
+
+### Badges y Estados
+- **Carácter:** un único componente `StatusBadge`, forma rectangular `rounded.sm` (`4px`), borde `1px`, tipografía `Geist` `600` `12px`, sin `rounded-full`.
+- **Mapeo normativo (siempre con texto explícito, nunca solo color):**
+  - `PUBLICADO` / `ACORDADO` / `ACEPTADA` / `COMPLETADO`: **Success** (`#4ADE80` sobre `#0D2818`, borde `#1E5631`).
+  - `NEGOCIANDO` / `PROPUESTA`: **Info** (`#7DD3FC` sobre `#0C2233`, borde `#1D4E73`).
+  - `PENDIENTE`: **Warning** (`#FBBF24` sobre `#2B1F07`, borde `#78530E`).
+  - `CANCELADO` / `RECHAZADA` / `Evento cancelado`: **Danger** (`#FF6B70` sobre `#2D0E12`, borde `#7F1D24`).
+  - `CANCELADA` / `CONTRAOFERTADA` / `Finalizado` (histórico): **Neutral** (`muted-foreground` sobre `surface-elevated`, borde `border-subtle`).
+
+### Tablas y Listados (Registro Backstage)
+- **Carácter:** escaneo instantáneo, sin cajas anidadas, alta densidad legible.
+- **Estructura:** contenedor único `surface` con borde `1px solid border-subtle` y `rounded.md`, cabecera en `surface-elevated` con labels en `Geist` `12px` uppercase (`subtle-foreground`), filas separadas por `1px solid border-subtle`, hover sutil en `surface-hover`.
+- **Datos:** `Geist` `14px` para nombres y lugares; `Geist Mono` `tabular-nums` para fechas, horarios, cupos y montos.
+- **Responsive (`<1024px`):** cada fila colapsa a un bloque limpio con pares etiqueta/valor alineados a la izquierda.
+- **Negociación (`NegotiationCard`):** renderizada sin triple anidamiento (panel integrado o drawer en desktop). El historial de ofertas y cualquier mejora de UX se construyen **estrictamente sobre los datos ya disponibles, permisos y reglas de negocio vigentes** (`docs/spec.md`); si alguna mejora requiriera modificar contratos, queries o backend, deberá reportarse para aprobación previa antes de implementarla.
+
+### Tabs
+- **Estilo:** barra horizontal con borde inferior `1px solid border-subtle`. Tab activo en `foreground` + borde inferior `2px solid signal-red`; inactivo en `muted-foreground` (**7.05:1**). Contadores en `Geist Mono`.
+- **Responsive y teclado:** en mobile (`390px`), scroll horizontal limpio (`overflow-x-auto whitespace-nowrap`) en lugar de comprimir 5 tabs en 2 columnas. Soporte de teclado `ArrowLeft` / `ArrowRight` / `Home` / `End` según WAI-ARIA Tabs.
+
+### Modales y Paneles Laterales
+- **Primitiva única accesible:** `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, focus trap, bloqueo de scroll en `body`, retorno de foco al disparador y botón cerrar `×` con área mínima `44×44px`.
+- **Seguridad al cerrar (anti-pérdida de datos y operaciones críticas):**
+  - Mientras haya una mutación/envío en curso (`isLoading` / `isPending`), **bloquear el cierre** por `Escape`, click en backdrop y botón cerrar para no interrumpir operaciones críticas ni dejar estados ambiguos.
+  - En formularios con cambios sin guardar (`isDirty`), **deshabilitar el cierre accidental por click en backdrop** o solicitar confirmación breve antes de descartar cambios.
+  - En modales de solo lectura (ej. `EventLineupModal`), `Escape` y click en backdrop cierran de inmediato.
+  - Todo error de validación del modal se muestra **dentro del propio modal** (nunca detrás del backdrop).
+- **Panel lateral (Drawer):** recomendado en desktop (`width: min(100%, 34rem)`) para revisar postulaciones y operar negociaciones sin desplazar toda la tabla.
+
+### Notificaciones (`NotificationBell`)
+- **Estilo:** `surface-elevated`, borde `1px solid border-subtle`, `rounded.md`, sombra Popover.
+- **Indicador no leído:** punto `8px` en `brand-red` + título en peso `600`.
+- **Responsive y errores:** en mobile (`390px`), ancho `min(calc(100vw - 2rem), 24rem)` sin desborde; `Escape` cierra y devuelve foco a la campana; si falla la carga muestra estado de error recuperable con `Reintentar`.
+
+### Valoraciones (`RockHandRating`)
+- **Identidad propia conservada:** la ilustración serigráfica `valoracion-256.webp` (mano rockera) se mantiene en tamaños `≥24px` (encabezados de perfil, `RockHandRatingSelector`, historial de reseñas). En botones compactos `<24px`, usar texto claro o ícono lineal `lucide-react` para evitar pérdida de nitidez.
+- **Accesibilidad:** conservar `aria-label` descriptivos, `aria-live="polite"` y `motion-reduce`.
+
+### Estados Vacíos, Loading, Error y Not Found
+- **Empty States:** `surface` con borde `1px dashed border-subtle`, título en `Bebas Neue`, explicación en `Geist` (`muted-foreground`) y 1 CTA claro. Usar exclusivamente las ilustraciones serigráficas propias (`calendario-256.webp`, `contrato-256.webp`, `postulaciones-256.webp`, `valoracion-256.webp`) o íconos de `lucide-react` — **nunca emojis Unicode (`🎸`, `🤝`)**.
+- **Loading (`loading.tsx` e inline):** esqueletos planos (`surface` → `surface-elevated`, respetando `prefers-reduced-motion`) que reflejen la silueta real de cartelera, detalle o tabla.
+- **Error (`error.tsx`) y Not Found (`not-found.tsx`):** páginas integradas al layout (`Navbar` + `Footer`), titular editorial en voseo, explicación sin datos sensibles y salida directa a Cartelera (`/`) o `Reintentar`.
+
+### Iconografía
+- **Familia aprobada:** `lucide-react` (instalación diferida a la fase de implementación siguiendo `AGENTS.md` §6).
+- **Estilo:** trazo uniforme `strokeWidth={1.75}`, `currentColor`, `aria-hidden="true"` cuando acompaña texto, en tamaños `16px` (inline/botones), `20px` (inputs/nav) y `24px` (franja de 4 pilares). Prohibido mezclar emojis del sistema.
+
+### Fotografía e Ilustraciones
+- **Logo original (`public/branding/arma-tu-pogo-logo.png` / `.optimized.webp`):** intocable en proporciones, colores y trazo. Nunca distorsionarlo ni aplicarlo como marca de agua borrosa.
+- **Fotografía del Hero de Home:** priorizar fotografía real de la escena musical local con autorización de uso (el activo definitivo será provisto posteriormente). **Prohibido** descargar imágenes sin licencia o recortar el mockup de referencia para usarlo como fondo. Hasta contar con el activo final, resolver el fondo del Hero mediante composición editorial tipográfica limpia sobre `canvas` (`#0D0D0C`).
+- **Flyers de eventos cargados por usuarios:** respetar relación `4:5` sin recortar información clave (`object-contain` sobre fondo oscuro limpio sin pillarboxes grises disonantes).
+- **Ilustraciones serigráficas (`public/branding/*-256.webp`):** reservadas para empty states, hitos de confirmación y reputación.
+
+### Responsive y Accesibilidad (Invariantes a verificar en implementación)
+- `0` overflow horizontal en `390px`, `768px`, `1024px` y `1440px`.
+- Objetivos táctiles mínimos `44×44px` en mobile y alturas mínimas (no fijas) en botones e inputs para soportar escalado de texto al 200%.
+- Navegación completa por teclado (`Tab`, `Shift+Tab`, `Enter`, `Space`, `Escape`, flechas en `tablist`) con `focus-visible` en `focus-ring` (`#FF5C61`).
+- Todo el producto en **español de Argentina con voseo consistente** (`Descubrí`, `Probá`, `Seleccioná`, `Ingresá`, `Registrate`, `Confirmás`).
+- El cumplimiento integral de WCAG 2.1 AA se declarará únicamente tras auditoría visual, de contraste renderizado y de teclado sobre la implementación real.
+
+---
+
+## Do's and Don'ts
+
+### Do:
+- **Do** usar `#B5121A` (`primary-action`) para botones primarios, `#FF5C61` (`signal-red`) para señales textuales/foco sobre oscuro y `#7D7A74` (`border-control`) para bordes de controles interactivos.
+- **Do** usar `Geist` en todo texto operativo y `Geist Mono` (`tabular-nums`) para precios, cachés, cupos y horarios 24h (`17:00 hs`).
+- **Do** usar alturas mínimas (`min-height`) en botones e inputs para permitir escalado de texto y contenido sin recortes.
+- **Do** aplicar variante horizontal de `EventCard` en Home y variante vertical `4:5` en `/events` (compartiendo lógica, datos y tokens), siempre con el precio de entrada como chip informativo en papel claro (`#F4EFE6` / `#0D0D0C`).
+- **Do** proteger formularios con cambios sin guardar y operaciones en curso frente al cierre accidental de modales.
+- **Do** conservar el logo original, los flyers reales sin recortar datos, `lucide-react` como familia iconográfica y el español argentino con voseo (con ejemplos de Rosario y Gran Rosario).
+
+### Don't:
+- **Don't** usar `Barlow Condensed` como tipografía de cuerpo, inputs o tablas operativas.
+- **Don't** colocar texturas, papel rasgado o blur (`filter: blur()`) detrás de dashboards, tablas, formularios o listas operativas.
+- **Don't** recortar la captura del mockup de referencia ni descargar imágenes sin licencia para el fondo del Hero.
+- **Don't** usar `bg-slate-950`, `#737373` ni `#525252` para texto legible sobre fondos oscuros, ni `#ED1C24` en texto normal o botones chicos.
+- **Don't** mostrar dos botones rojos primarios juntos (`Mi Panel` + `Cerrar sesión`), ni `<button disabled>` para el precio de entrada, ni `rounded-full` en `StatusBadge`, ni `window.alert()`, ni emojis (`🎸`, `🤝`).
+- **Don't** incorporar los eventos ficticios del mockup, ni inventar estadísticas, testimonios, pasarelas de pago ni cambios de backend sin aprobación previa.

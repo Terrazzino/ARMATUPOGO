@@ -1,0 +1,48 @@
+---
+name: armatupogo-ui-system
+description: Autoridad de diseño y sistema UI/UX de Arma tu pogo (Rock Editorial Premium). Aplicar obligatoriamente antes de diseñar, crear o modificar cualquier superficie, componente, estilo o copy visual del proyecto.
+---
+
+# Arma tu pogo — UI System (`Rock Editorial Premium`)
+
+Esta skill es la **autoridad visual específica de Arma tu pogo**. Toda modificación de interfaz, layout, estilos o copy debe seguirla junto con las fuentes de verdad del repositorio.
+
+## 1. Lectura obligatoria antes de diseñar o editar UI
+
+Antes de proponer o implementar cambios visuales, leer:
+
+1. `PRODUCT.md` — contexto del producto, mercado (Rosario y Gran Rosario, rock y géneros afines), usuarios y lenguaje (español argentino con voseo).
+2. `DESIGN.md` — tokens normativos, tipografía, contraste, shapes y reglas de componentes (**fuente de verdad visual**).
+3. `AGENTS.md` — reglas de arquitectura, stack, seguridad, dependencias y testing.
+4. `docs/spec.md` — fuente de verdad funcional (roles, entidades, estados y reglas de negocio).
+5. `docs/design/references/home-rock-editorial-premium.png` — referencia visual principal aprobada (sin copiar sus eventos ficticios ni recortarla como fondo).
+
+## 2. Dos registros bajo una misma identidad
+
+- **Superficies públicas (`Cartelera & Fanzine Contemporáneo`):** Home (`/`), `/events`, `/projects`, `/events/[id]`, `/projects/[id]`, `/auth/*`. Expresivas y editoriales: fotografía real en vivo (con autorización), titulares `Bebas Neue`, flyers originales íntegros (`4:5`), chips informativos de precio en papel claro (`#F4EFE6`/`#0D0D0C`), y acentos de papel rasgado reservados solo a hitos editoriales puntuales.
+  - Home usa `EventCard` horizontal editorial y la franja compacta de 4 pilares (`#como-funciona`) sin tarjetas individuales.
+  - `/events` usa `EventCard` / `MusicianEventCard` vertical `4:5`, compartiendo lógica, datos y tokens.
+- **Superficies privadas (`Backstage & Rider Técnico`):** `/dashboard/musician`, `/dashboard/organizer`, tablas, formularios, negociaciones, notificaciones y modales. Máxima claridad y eficiencia operativa: `Geist` para lectura y controles, `Geist Mono` (`tabular-nums`) para fechas 24h, cupos y montos, cero texturas/blur de fondo y cero cajas anidadas redundantes.
+
+## 3. Reglas obligatorias de implementación
+
+- **Tokens y contraste:** usar exclusivamente los tokens de `DESIGN.md` (`#0D0D0C`, `#171716`, `#222221`, `#2B2B29`, `#363633`, `#7D7A74`, `#F4EFE6`, `#A5A29C`, `#98958F`, `#B5121A`, `#FF5C61`, `#ED1C24` solo marca/display/bordes). Declarar `color-scheme: dark`.
+- **Tipografía:** `Bebas Neue` solo para display/headlines/titles; `Geist` para cuerpo, navegación, formularios y tablas; `Geist Mono` para datos numéricos y horarios 24h (`17:00 hs`). Retirar progresivamente `Barlow Condensed`. Reproducir titulares inclinados del mockup sin deformar ni recortar caracteres.
+- **Reutilización primero:** extender o consolidar componentes compartidos (`Navbar`, `Footer`, `EventCard`, `ProjectCard`, `StatusBadge`, primitiva única de Modal, Tabs) en lugar de crear variantes aisladas por pantalla.
+- **Alturas mínimas y escalado:** usar `min-height` (nunca `height` fija) en botones e inputs; contenedor maestro único de `80rem` sin conflictos `w-full` vs `@layer components`.
+- **Modales seguros:** `Escape`, focus trap, scroll lock, botón cerrar `≥44×44px`, errores dentro del modal, y protección contra cierre accidental si el formulario tiene cambios sin guardar o una operación está en curso.
+- **Iconografía y activos:** usar `lucide-react` (una vez aprobada su instalación en fase de implementación), conservar el logo púa original y las ilustraciones serigráficas propias (`public/branding/*-256.webp`). Prohibido mezclar emojis (`🎸`, `🤝`).
+- **Prohibiciones estrictas:** no usar patrones genéricos de IA (glassmorphism, gradientes decorativos, `rounded-full` en badges de estado, cajas anidadas en negociación, `<button disabled>` para precios informativos, `window.alert()`), no inventar métricas/testimonios/funcionalidades, no usar imágenes sin licencia y no alterar reglas de negocio, autorización ni contratos de backend sin aprobación previa.
+
+## 4. Validación obligatoria por cambio
+
+Ningún cambio visual se considera terminado sin verificar:
+
+1. **Render real en navegador** en `1440px` (desktop), `768px` (tablet) y `390px` (mobile), con `0` overflow horizontal y buen comportamiento con `0`, `1`, `2` y `3+` elementos.
+2. **Contraste efectivo, foco visible y navegación por teclado** (sin declarar cumplimiento integral de WCAG hasta verificar la implementación renderizada).
+3. **Estados completos:** `loading`, `success`, `error`, `empty`, `unauthorized` y `not found`.
+4. **Calidad técnica:** `npx tsc --noEmit`, `npm run lint`, `npm test -- --run` y `npm run test:e2e` cuando afecte flujos de UI.
+
+## 5. Relación con Impeccable
+
+Usar la skill `impeccable` como herramienta complementaria para **auditoría (`audit`), crítica (`critique`), refinamiento (`polish`, `clarify`, `adapt`, `harden`) y detección automática**, pero **nunca como sustituto** de las decisiones aprobadas en `DESIGN.md`, `PRODUCT.md` ni la referencia visual de Arma tu pogo. En caso de conflicto, prevalecen `docs/spec.md` (funcional), `PRODUCT.md` (producto) y `DESIGN.md` (sistema visual).

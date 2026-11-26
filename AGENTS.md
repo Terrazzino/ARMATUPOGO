@@ -308,6 +308,10 @@ Las reglas de autorización deben continuar siendo válidas aunque un usuario ma
  
  # 16. INTERFAZ Y UX
  
+ Toda tarea de diseño, creación o modificación visual debe aplicar obligatoriamente la skill `.agent/skills/armatupogo-ui-system/SKILL.md` y respetar `DESIGN.md` (sistema visual **Rock Editorial Premium**) junto con `PRODUCT.md` y `docs/design/references/home-rock-editorial-premium.png`.
+ 
+ La skill `impeccable` (`.agent/skills/impeccable/`) se utiliza como herramienta complementaria de auditoría, crítica y refinamiento, pero nunca sustituye las decisiones aprobadas en `DESIGN.md`.
+ 
  La interfaz debe ser:
  
  * clara;
