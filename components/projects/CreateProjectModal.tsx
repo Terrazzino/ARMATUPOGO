@@ -33,6 +33,7 @@ function ProjectModal({ mode, project, initiallyOpen = false }: { mode: "create"
   const formId = useId();
   const [isLoading, setIsLoading] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [serverWarning, setServerWarning] = useState<string | null>(null);
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [removeImage, setRemoveImage] = useState(false);
   const defaults = projectToFormValues(project);
@@ -55,6 +56,7 @@ function ProjectModal({ mode, project, initiallyOpen = false }: { mode: "create"
     setSelectedImage(null);
     setRemoveImage(false);
     setServerError(null);
+    setServerWarning(null);
   }
 
   function closeModal() {
@@ -66,6 +68,7 @@ function ProjectModal({ mode, project, initiallyOpen = false }: { mode: "create"
   async function onSubmit(data: ProyectoMusicalInput) {
     setIsLoading(true);
     setServerError(null);
+    setServerWarning(null);
     const formData = new FormData();
     const projectPayload = { ...data };
     delete projectPayload.imagenUrl;
@@ -86,10 +89,13 @@ function ProjectModal({ mode, project, initiallyOpen = false }: { mode: "create"
       setServerError(result.message);
       return;
     }
-    if ("warning" in result && result.warning) window.alert(result.warning);
     reset(defaults);
     setSelectedImage(null);
     setRemoveImage(false);
+    if ("warning" in result && typeof result.warning === "string" && result.warning) {
+      setServerWarning(result.warning);
+      return;
+    }
     setIsOpen(false);
   }
 
@@ -131,6 +137,17 @@ function ProjectModal({ mode, project, initiallyOpen = false }: { mode: "create"
         {serverError && (
           <FormFeedback variant="error" className="mb-4">
             {serverError}
+          </FormFeedback>
+        )}
+
+        {serverWarning && (
+          <FormFeedback variant="warning" className="mb-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p>{serverWarning}</p>
+              <Button variant="secondary" size="sm" onClick={closeModal}>
+                Entendido
+              </Button>
+            </div>
           </FormFeedback>
         )}
 

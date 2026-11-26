@@ -1,10 +1,12 @@
 import { redirect } from "next/navigation";
+import { Music } from "lucide-react";
 import { getAuthenticatedUserForRender as getCurrentUser } from "@/lib/auth-render";
 import { getMyProjects } from "@/app/actions/projects";
 import { getMyContracts, getMyPendingPostulations } from "@/app/actions/contracts";
 import { getUserReputation } from "@/app/actions/ratings";
 import { Navbar } from "@/components/shared/Navbar";
 import { Footer } from "@/components/shared/Footer";
+import { AppIcon } from "@/components/shared/Icon";
 import { ProjectCard } from "@/components/projects/ProjectCard";
 import { DeferredCreateProjectModal } from "@/components/projects/DeferredCreateProjectModal";
 import { MusicianEngagements } from "@/components/contracts/MusicianEngagements";
@@ -60,9 +62,9 @@ export default async function MusicianDashboardPage() {
 
           {projects.length === 0 ? (
             <DashboardEmptyState
-              icon="🎸"
+              icon={<AppIcon icon={Music} size="lg" className="h-10 w-10 text-muted-foreground" />}
               title="Aún no registraste ninguna banda"
-              description="Crea tu primer proyecto musical para poder postularte a las fechas disponibles."
+              description="Creá tu primer proyecto musical para poder postularte a las fechas disponibles."
               action={<DeferredCreateProjectModal />}
             />
           ) : (

@@ -129,9 +129,11 @@ export function FormFeedback({
   className = "",
   children,
 }: FormFeedbackProps) {
+  const isError = variant === "error";
   return (
     <div
-      role={variant === "error" ? "alert" : "status"}
+      role={isError ? "alert" : "status"}
+      aria-live={isError ? "assertive" : "polite"}
       className={`atp-feedback text-sm ${FEEDBACK_VARIANT_CLASSES[variant]} ${className}`.trim()}
     >
       {children}
