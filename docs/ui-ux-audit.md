@@ -385,3 +385,108 @@ El logo (`public/branding/arma-tu-pogo-logo.png`), el set de ilustraciones serig
 | **Fase 4 — Superficies públicas y descubrimiento** | Elevar la cara editorial y comercial del producto. | Rediseñar `Navbar` (navegación pública completa + jerarquía de `LogoutButton`), `Footer`, Home (`/`) con grilla fluida y sin blur pesado, `/events`, `/projects`, `/events/[id]` y `/projects/[id]` (elevando CTAs y quitando redundancias). |
 | **Fase 5 — Áreas privadas, negociación y formularios** | Maximizar claridad y eficiencia operativa para músicos y organizadores. | Rediseñar ambos dashboards con tipografía operativa legible, historial de ofertas en `NegotiationCard`, revisión ágil de postulaciones, `CreateEventModal`/`CreateProjectModal` (voseo + Rosario + sin `window.alert()`), `NotificationBell` y `RatingModal`. |
 | **Fase 6 — Verificación integral en navegador y QA** | Validar visual, funcional y técnicamente. | Levantar entorno local, probar 1440px / 768px / 390px en navegador real, correr `impeccable detect` / `audit`, teclado completo, `npx tsc --noEmit`, `npm run lint`, `npm test -- --run` y `npm run test:e2e`. |
+
+
+---
+
+## 11. Fase 1B — Validación visual en navegador y cierre de auditoría
+
+> **Dirección conceptual aprobada para Fase 2:** **Rock Editorial** — combinando *Cartelera & Fanzine Contemporáneo* en superficies públicas con *Backstage & Rider Técnico* en superficies privadas, bajo una misma identidad visual cohesiva. (Sin tokens, paleta ni tipografías definitivas todavía.)
+
+### 11.1. Alcance real de la inspección en navegador y limitaciones
+
+- **Rama verificada:** `feature/ui-redesign`. Dependencias instaladas localmente mediante `npm ci` (sin modificar `package.json`, `package-lock.json` ni código).
+- **Entorno inspeccionado:** despliegue público en Vercel (`https://armatupogo.vercel.app`) en **modo estrictamente de solo lectura** (sin crear cuentas, sin enviar formularios y sin alterar datos de producción), utilizando Chromium headless vía Playwright (`channel: "chrome"`) a **1440×900 (desktop)** y **390×844 (mobile)**.
+- **Superficies inspeccionadas visualmente (16 capturas completas + métricas DOM):**
+  - Home (`/`) + modal `Bandas de la noche` (`home-desktop.png`, `home-mobile.png`, `home-lineup-modal-desktop.png`, `home-lineup-modal-mobile.png`).
+  - Cartelera (`/events`) (`events-desktop.png`, `events-mobile.png`).
+  - Listado de proyectos musicales (`/projects`) (`projects-desktop.png`, `projects-mobile.png`).
+  - Detalle de evento (`/events/<id>`, evento real *"ULTIMA DEL AÑO"* en Floyd, Rosario) (`event-detail-desktop.png`, `event-detail-mobile.png`).
+  - Detalle de proyecto (`/projects/<id>`, proyecto real *"Aabc"*) (`project-detail-desktop.png`, `project-detail-mobile.png`).
+  - Login (`/auth/login`) y Registro (`/auth/register`) (`login-desktop.png`, `login-mobile.png`, `register-desktop.png`, `register-mobile.png`).
+- **Superficies NO inspeccionadas en navegador (motivo exacto):**
+  - **Dashboards (`/dashboard/musician`, `/dashboard/organizer`), negociaciones (`NegotiationCard`), `NotificationBell` abierta y modales autenticados (`CreateEventModal`, `CreateProjectModal`, `ApplyToEventModal`, `InviteModal`, `RatingModal`).**
+  - **Motivo:** el entorno local no dispone de Docker ni Supabase local instalados ni archivos `.env` / `.env.local` / `.env.e2e`, lo que impide levantar el entorno E2E aislado con sesiones autenticadas; y sobre el despliegue de Vercel no corresponde registrar usuarios ni autenticarse contra producción. No se simularon resultados: los hallazgos sobre estas pantallas siguen sustentados en el análisis de código de Fase 1 (más la confirmación por cascada CSS del bug `atp-container w-full` detallado abajo).
+
+### 11.2. Evidencias visuales y métricas medidas (1440 px vs. 390 px)
+
+| Superficie | Viewport | Overflow X | Alto total | Fuente efectiva de página | Ancho `h1` / Grilla | Hallazgo visual dominante |
+|---|---|---|---:|---|---|---|
+| Home (`/`) | 1440×900 | No (`1440/1440`) | 1270 px | `Barlow Condensed` | `h1`: 1152 px · Grid: 1216 px · Card: **270 px** | Con 1 evento real, la card queda desplazada ~200 px a la derecha del título `"CARTELERA DE RECITALES"` flotando sobre fondo borroso; botón rojo deshabilitado `"Comprar entrada · $10.000"` parece CTA roto; hora `"05:00 P. M. HS"` parte `"HS"` en línea huérfana. |
+| Home (`/`) | 390×844 | No (`390/390`) | ~1750 px | `Barlow Condensed` | Card a 100% ancho | Composición mucho más equilibrada que en desktop; persisten el botón de entrada confuso, `"05:00 P. M. HS"`, subtítulo del hero casi invisible y header sin nombre de marca ni enlaces de exploración. |
+| Modal `Bandas de la noche` | 1440×900 | No | Modal centrado | `Barlow Condensed` | — | Limpio y legible, con buen filete rojo lateral por banda (`BANDA 01 / TERRA`), pero completamente recto (`0px`) en contraste con los modales `.atp-modal` redondeados. |
+| Cartelera (`/events`) | 1440×900 | No (`1440/1440`) | 1089 px | `Barlow Condensed` | `h1`: 1152 px · Card: **270 px** | Choque visual inmediato entre barra de búsqueda redondeada (`atp-panel`) y card de evento completamente recta debajo, además de desalineación del borde izquierdo entre buscador y card. |
+| Listado proyectos (`/projects`) | 1440×900 | No (`1440/1440`) | 900 px | `Barlow Condensed` | **`h1`: 1376 px** *(rompe `76rem`)* | `w-full` pisa el `max-width` de `.atp-container`, estirando la página a todo el viewport mientras `Navbar` y `Footer` quedan en `max-w-7xl`; en las 3 cards queda una franja negra vacía debajo del cuadrado de imagen. |
+| Listado proyectos (`/projects`) | 390×844 | No (`390/390`) | ~1650 px | `Barlow Condensed` | 1 col | La franja negra vacía debajo del recuadro `"SIN IMAGEN DEL PROYECTO"` es aún más notoria; `"SIN IMAGEN DEL PROYECTO"` apenas se lee. |
+| Detalle evento (`/events/[id]`) | 1440×900 | No (`1440/1440`) | ~1600 px | `Barlow Condensed` | Header a 1440 px vs. cuerpo `max-w-5xl` | Desalineación abrupta entre encabezado a ancho completo (por `w-full`) y cuerpo centrado; `"Domingo, 6 De Diciembre De 2026"` con `"De"` en mayúscula y `"05:00 p. m. a 09:00 p. m. hs"`; CTA `"Iniciar sesión para postularte"` al final de todo; pillarboxes grises laterales en el flyer. |
+| Detalle evento (`/events/[id]`) | 390×844 | No (`390/390`) | ~2200 px | `Barlow Condensed` | 1 col | El enlace `"Ver perfil público"` de la banda confirmada aparece centrado y flotando sin borde ni fondo debajo del nombre de la banda; pillarboxes grises visibles a los costados del flyer. |
+| Detalle proyecto (`/projects/[id]`) | 1440×900 | No (`1440/1440`) | ~1400 px | `Barlow Condensed` | Header a 1440 px vs. cuerpo `max-w-5xl` | Sección `"DATOS DEL PROYECTO"` ocupa un bloque entero para repetir solo `"GÉNERO MUSICAL: Rock"` (ya visible arriba); mucho vacío negro a la derecha del encabezado; placeholder `"SIN IMAGEN DEL PROYECTO"` casi ilegible. |
+| Login y Registro (`/auth/*`) | 1440×900 y 390×844 | No | 844–999 px | `Barlow Condensed` | Card centrada | Estética genérica de tarjeta SaaS oscura; radios/checkbox sin marcar en blanco puro brillante (`accent-red-600` no estiliza el estado unchecked); labels rojos de 12px sobre `#141414` tensos a la lectura; tuteo visible (`"¿No tienes cuenta?"`, `"Únete"`). |
+
+### 11.3. Reconciliación de hallazgos de Fase 1 (Confirmados, Matizados y Descartados)
+
+- **Confirmados visualmente en navegador:**
+  - Grilla de cartelera encogida (`270px`) y desproporcionada en 1440px (aún más grave cuando hay 1 o 2 fechas).
+  - Contraste deficiente en el segundo párrafo del hero, copyright del footer, placeholders de inputs y textos `"SIN IMAGEN DEL PROYECTO"`.
+  - Botón de entrada deshabilitado (`"Comprar entrada · $10.000"`) en `EventCard` induce claramente a pensar que se puede comprar entrada o que el botón está roto.
+  - Marca de agua `.home-hero-mark` con 7 filtros CSS se percibe como una mancha borrosa rojiza con texto cortado (`"TU"`), y `.home-events-board::before` con `blur(4px)` vuelve fangosa la malla de amplificador.
+  - Mezcla de radios (`0px` en cards de evento y modal de line-up vs. `6px/8px` en buscador de `/events`, `Navbar`, `AuthShell` y `ProjectCard`).
+  - Redundancia real y muy notoria en `/events/[id]` y `/projects/[id]`, con CTAs al final de la página.
+  - Estética genérica SaaS en `/auth/login` y `/auth/register`, más inconsistencia de tuteo/voseo.
+  - Ausencia de enlaces a `/projects` y `/events` en el `Navbar` público.
+  - `Barlow Condensed` aplicada globalmente al cuerpo de texto, inputs y formularios.
+- **Matizados / ajustados tras inspección real:**
+  - **Responsive en Home mobile (390 px):** el layout móvil de Home y la cartelera es más armónico de lo estimado solo desde código; el problema grave de composición de `.event-card-grid` es específicamente de **desktop (≥1024 px)**.
+  - **H1 con `lg:whitespace-nowrap` (`app/page.tsx:69`):** en 1440 px entra sobrado (`1152px × 74px`, sin overflow); el riesgo queda acotado a 1024 px o zoom 200%, por lo que se mantiene como mejora P2, no problema bloqueante en 1440 px.
+  - **Imágenes rotas:** `0` imágenes rotas en todas las superficies públicas inspeccionadas (el flyer de Floyd y el logo de Terra cargaron correctamente).
+- **Descartados:**
+  - **Overflow horizontal en 390 px en rutas públicas y auth:** verificado en `0` de 7 rutas (`scrollWidth === clientWidth` en todas).
+
+### 11.4. Nuevos problemas detectados en la inspección visual
+
+1. **[P1 — Bug CSS sistémico de contenedor] `w-full` anula `width: min(100%, var(--content-width))` en `.atp-container`:** en Tailwind v4, las utilidades (`@layer utilities`) tienen mayor prioridad que `@layer components`. Como `app/projects/page.tsx:28`, `app/events/[id]/page.tsx:102`, `app/projects/[id]/page.tsx:89`, `app/dashboard/musician/page.tsx:42` y `app/dashboard/organizer/page.tsx:105` combinan `className="atp-container w-full ..."`, el ancho máximo de `76rem` queda completamente anulado y esas páginas se estiran a 100% del viewport (1376 px útiles en 1440 px), rompiendo la alineación con `Navbar`/`Footer` (`max-w-7xl`) y con los bloques internos `max-w-5xl`.
+2. **[P1 — Defecto visual en `ProjectCard`] Franja negra vacía bajo la imagen en `/projects` (desktop y mobile):** la columna izquierda (`38%`) contiene un `aspect-square w-full`, pero la columna de texto derecha es más alta que el cuadrado, dejando una banda negra muerta en la parte inferior izquierda de todas las tarjetas de proyectos (`components/projects/ProjectCard.tsx:136-156`).
+3. **[P2 — Formato de fecha y hora defectuoso en producción]:** en `EventCard` y `/events/[id]`, `toLocaleTimeString("es-AR")` renderiza formato 12h (`"05:00 p. m."`) al que se concatena `"hs"`, produciendo `"05:00 P. M. HS"` (con `"HS"` huérfano en segunda línea en desktop) y `"05:00 p. m. a 09:00 p. m. hs"`. Además, `capitalize` en `/events/[id]` convierte `"de"` en `"De"` (`"Domingo, 6 De Diciembre De 2026"`). Debe forzarse `hour12: false` (`17:00 hs`) y capitalizar solo la primera letra.
+4. **[P2 — Link de line-up huérfano en mobile (`/events/[id]`)]:** en 390 px, `"Ver perfil público"` (`atp-button-ghost` dentro de `flex-col`) aparece centrado en el vacío sin borde ni fondo, perdiendo asociación visual con la banda `TERRA`.
+5. **[P2 — Controles nativos sin tema oscuro en `/auth/register`]:** los `<input type="radio">` y `<input type="checkbox">` sin seleccionar renderizan en blanco puro estridente sobre `#141414` porque falta `color-scheme: dark` en `:root` o estilo explícito para estado unchecked.
+6. **[P2 — Desalineación izquierda en cartelera cuando hay <3 eventos]:** `justify-content: center` sobre `repeat(3, minmax(0, 16.875rem))` desplaza la primera tarjeta ~200 px hacia adentro respecto al encabezado `"CARTELERA DE RECITALES"` y al buscador en `/events`.
+
+### 11.5. Ajustes de prioridades (P0–P3) tras validación real
+
+| Hallazgo | Prioridad Fase 1 | Prioridad ajustada Fase 1B | Justificación por impacto visual real |
+|---|---|---|---|
+| Bug `atp-container w-full` (rompe `max-width` en `/projects`, detalles y dashboards) | *(Nuevo)* | **P1** | Rompe la grilla global de 5 páginas completas en 1440 px y crea escalones entre header, contenido y footer. |
+| Franja negra bajo imagen en `ProjectCard` | *(Nuevo)* | **P1** | Visible en el 100% de las tarjetas de `/projects` tanto en desktop como en mobile; da sensación de maquetación rota. |
+| `EventCard` con botón rojo deshabilitado `"Comprar entrada · $10.000"` | P1 | **P1 (sube al tope de P1)** | En render real se percibe literalmente como un CTA de compra fallido o bloqueado. |
+| Grilla `.event-card-grid` centrada en `16.875rem` | P1 | **P1 (confirmado alto en desktop)** | Con 1–2 eventos reales en Rosario, el resultado en 1440 px luce roto/desalineado. |
+| Formato `"05:00 P. M. HS"` y `"6 De Diciembre De 2026"` | *(Nuevo)* | **P2** | Afecta credibilidad editorial y legibilidad de fechas en Home y Detalle. |
+| `h1` con `lg:whitespace-nowrap` | P2 | **P3** | En 1440 px no rompe; riesgo acotado a ~1024 px / zoom 200%. |
+| Controles nativos blancos en `/auth/register` + link centrado en line-up mobile | *(Nuevo)* | **P2** | Degradan percepción de calidad comercial en flujos visibles. |
+
+*(Los P0 de Fase 1 se mantienen intactos: error invisible en modal de cancelación de `NegotiationCard`, accesibilidad de teclado/cierre en 5 de 6 modales, contraste WCAG AA fallido en `neutral-500`/`600` y botones rojos pequeños, y ausencia de `loading.tsx`, `error.tsx` y `not-found.tsx`.)*
+
+### 11.6. Recomendaciones concretas para desarrollar la dirección **Rock Editorial** (Fase 2)
+
+Para que **Cartelera & Fanzine Contemporáneo** (público) y **Backstage & Rider Técnico** (privado) funcionen como **una sola marca** y no como dos sitios pegados, `DESIGN.md` debería estructurarse sobre estos principios concretos:
+
+1. **Un único esqueleto estructural compartido:**
+   - Un solo contenedor maestro (corrigiendo el conflicto `atp-container` + `w-full` usando `max-w` explícito en lugar de `width: min(...)`) compartido por `Navbar`, `Footer`, superficies públicas y dashboards.
+   - Un solo sistema de radios coherente (ej. aristas rectas o micro-radio `2px–4px` en todo el producto: afiches, botones, inputs, modales y badges, abandonando píldoras `rounded-full` SaaS y tarjetas `rounded-lg`).
+   - `color-scheme: dark` en `:root` para unificar inputs nativos, scrollbars, radios y datepickers.
+2. **Una sola familia tipográfica con dos registros claros:**
+   - **Registro Editorial (público):** display condensado en titulares principales, nombres de fechas y números de grilla/line-up (`01`, `02`), acompañado de sans legible para descripciones y monospace para metadatos de fecha/hora/precio (`SAB 06 DIC · 17:00 HS · $10.000`).
+   - **Registro Técnico (privado/dashboards):** la **misma** sans legible (`Geist` o equivalente que se defina en Fase 2) como cuerpo operativo en tablas, formularios y negociaciones, y **monospace tabular (`tabular-nums`)** para fechas, cupos (`1/3`) y montos de caché (`$50.000`), reservando la display solo para el título de página o sección.
+3. **Un solo sistema de color con acento disciplinado y contraste AA verificado:**
+   - Misma base neutra carbón mate + tinta crema cálida + rojo señal derivado del logo en todo el producto (sin `bg-slate-950` ni grises por debajo de 4.5:1).
+   - En **público**, el contraste y la escala editorial (bloques de fecha, filetes finos `1px`, flyers grandes) dan la energía; en **privado**, el rojo queda reservado a la acción primaria única por vista y alertas críticas, usando tonos semánticos sobrios y consistentes para estados de negociación/acuerdo.
+4. **Superficies públicas — Cartelera & Fanzine Contemporáneo:**
+   - Eliminar el blur sobre la malla de amplificador y la marca de agua borrosa del hero; reemplazar por composición tipográfica limpia, filetes estructurales y flyers 4:5 en grilla fluida alineada a la izquierda (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4` con `justify-content: start`, sin encoger a `270px`).
+   - Convertir el precio de entrada en dato editorial claro (ej. etiqueta/ficha `ENTRADA $10.000` o `GRATUITA`) junto a un único botón de acción real (`Ver fecha` / `Line-up`), eliminando el `<button disabled>` rojo.
+   - En `/projects`, usar encuadre consistente de imagen (`aspect-[4/3]` o `aspect-square` a altura completa con `object-cover` y un placeholder editorial propio sin franja negra vacía).
+   - En `/events/[id]` y `/projects/[id]`, subir la acción principal (postularse / invitar) a la parte superior derecha (columna sticky en desktop), eliminar secciones redundantes y agregar breadcrumb de retorno.
+   - En `Navbar` público, exponer navegación directa a **Cartelera** (`/events`) y **Bandas** (`/projects`), y degradar `LogoutButton` público a acción secundaria/ghost.
+5. **Superficies privadas — Backstage & Rider Técnico:**
+   - Reemplazar el triple anidamiento de negociación (`tabla → fila negra → card → caja de oferta`) por un panel/drawer o fila expandida limpia con **línea de tiempo completa de ofertas y contraofertas** y error de cancelación renderizado dentro del modal.
+   - Estandarizar una sola primitiva de Modal accesible (`Escape`, focus trap, scroll lock, botón cerrar ≥44×44px) y Tabs navegables con teclado.
+   - Integrar el set serigráfico propio (`calendario`, `contrato`, `postulaciones`, `valoracion`) de forma consistente en empty states y hitos clave, eliminando emojis (`🎸`, `🤝`).
+   - Unificar copy 100% en español argentino con voseo, ejemplos de Rosario y Gran Rosario, y formato horario 24h (`17:00 hs`).
