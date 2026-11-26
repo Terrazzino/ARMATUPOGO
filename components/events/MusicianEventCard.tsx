@@ -1,5 +1,11 @@
 import Link from "next/link";
 import { DeferredApplyToEventModal } from "@/components/events/DeferredApplyToEventModal";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import {
+  formatCurrencyArs,
+  formatLongDateEsAr,
+  formatTimeRange24h,
+} from "@/lib/formatters";
 import {
   getEventOpportunityState,
   getProjectOpportunityState,
@@ -34,27 +40,14 @@ interface MusicianEventCardProps {
   prioritizeImage?: boolean;
 }
 
-function formatMoney(value: MusicianEventCardProps["event"]["cacheOfrecido"]) {
-  if (value === null) return null;
-  const amount = Number(value.toString());
-  return Number.isFinite(amount) ? `$${amount.toLocaleString("es-AR")}` : null;
-}
-
 export function MusicianEventCard({
   event,
   projects,
   prioritizeImage = false,
 }: MusicianEventCardProps) {
-  const startsAt = new Date(event.startsAt);
-  const endsAt = new Date(event.endsAt);
-  const date = startsAt.toLocaleDateString("es-AR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
-  const startTime = startsAt.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
-  const endTime = endsAt.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
-  const cache = formatMoney(event.cacheOfrecido);
+  const date = formatLongDateEsAr(event.startsAt);
+  const timeRange = formatTimeRange24h(event.startsAt, event.endsAt);
+  const cache = formatCurrencyArs(event.cacheOfrecido);
   const eventState = getEventOpportunityState({
     postulations: event.postulations,
     contracts: event.contracts,
@@ -106,12 +99,10 @@ export function MusicianEventCard({
 
       <div className="flex flex-1 flex-col p-3.5">
         <div className="flex flex-wrap items-center justify-between gap-1.5">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-red-400">
-            {date} - {startTime} a {endTime} hs
+          <p className="atp-mono text-xs font-bold uppercase tracking-[0.12em] text-signal-red">
+            {date} · {timeRange}
           </p>
-          <span className="border border-neutral-700 bg-neutral-900 px-2 py-1 text-[0.7rem] font-bold uppercase tracking-[0.08em] text-neutral-300">
-            {opportunityLabel}
-          </span>
+          <StatusBadge status={opportunityLabel} />
         </div>
 
         <h2 className="atp-heading mt-1.5 text-xl">

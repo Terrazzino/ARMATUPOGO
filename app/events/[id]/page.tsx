@@ -7,7 +7,13 @@ import {
 import { EventParticipationPanel } from "@/components/events/EventParticipationPanel";
 import { Footer } from "@/components/shared/Footer";
 import { Navbar } from "@/components/shared/Navbar";
+import { StatusBadge } from "@/components/shared/StatusBadge";
 import { calcularCupos } from "@/lib/cupos";
+import {
+  formatCurrencyArs,
+  formatLongDateEsAr,
+  formatTimeRange24h,
+} from "@/lib/formatters";
 import {
   getEventApplicationDisabledReason,
   getEventDetailNavigation,
@@ -68,22 +74,8 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
     }),
   })) ?? [];
 
-  const startsAt = new Date(event.startsAt);
-  const endsAt = new Date(event.endsAt);
-  const formattedDate = startsAt.toLocaleDateString("es-AR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-  const startTime = startsAt.toLocaleTimeString("es-AR", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-  const endTime = endsAt.toLocaleTimeString("es-AR", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  const formattedDate = formatLongDateEsAr(event.startsAt, { includeYear: true });
+  const timeRange = formatTimeRange24h(event.startsAt, event.endsAt);
   const temporalLabel = temporalState === "PAST"
     ? "Finalizado"
     : temporalState === "ONGOING"
@@ -92,7 +84,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
   const ticketPrice = formatTicketPrice(event.entradas);
   const isPaidTicket = getTicketPriceInfo(event.entradas).status === "PAID";
   const cache = event.cacheOfrecido && Number(event.cacheOfrecido.toString()) > 0
-    ? `$${Number(event.cacheOfrecido.toString()).toLocaleString("es-AR")}`
+    ? formatCurrencyArs(event.cacheOfrecido)
     : null;
 
   return (
@@ -123,9 +115,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-3">
               <p className="atp-kicker">Fecha publicada</p>
-              <span className="border border-neutral-700 bg-neutral-900 px-2.5 py-1 text-xs font-bold uppercase tracking-[0.1em] text-neutral-300">
-                {temporalLabel}
-              </span>
+              <StatusBadge status={temporalLabel} />
             </div>
             <h1 className="atp-heading atp-page-title mt-3 break-words">
               {event.titulo}
@@ -133,11 +123,11 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
 
             <dl className="mt-5 grid gap-3 border-l-2 border-red-600 pl-4 text-sm sm:grid-cols-2">
               <div>
-                <dt className="atp-label text-neutral-500">Fecha y horario</dt>
-                <dd className="mt-1 font-bold capitalize text-neutral-100">
+                <dt className="atp-label">Fecha y horario</dt>
+                <dd className="mt-1 font-bold text-foreground">
                   {formattedDate}
                 </dd>
-                <dd className="text-neutral-400">{startTime} a {endTime} hs</dd>
+                <dd className="atp-mono text-muted-foreground">{timeRange}</dd>
               </div>
               <div>
                 <dt className="atp-label text-neutral-500">Establecimiento</dt>

@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { EventLineupModal, type LineupProject } from "@/components/events/EventLineupModal";
 import {
+  formatDayMonthBadge,
+  formatLongDateEsAr,
+  formatTime24h,
+} from "@/lib/formatters";
+import {
   formatTicketCta,
   formatTicketPrice,
   getTicketPriceInfo,
@@ -80,15 +85,9 @@ function getLineup(event: EventCardProps["event"]): LineupProject[] {
 }
 
 export function EventCard({ event, prioritizeImage = false }: EventCardProps) {
-  const date = new Date(event.startsAt);
-  const day = date.toLocaleDateString("es-AR", { day: "2-digit" });
-  const month = date.toLocaleDateString("es-AR", { month: "short" }).replace(".", "");
-  const fullDate = date.toLocaleDateString("es-AR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
-  const time = date.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
+  const { day, month } = formatDayMonthBadge(event.startsAt);
+  const fullDate = formatLongDateEsAr(event.startsAt);
+  const time = formatTime24h(event.startsAt);
   const lineup = getLineup(event);
   const priceInfo = getTicketPriceInfo(event.entradas);
 

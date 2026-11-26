@@ -3,6 +3,9 @@
 import { useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { applyToEvent } from "@/app/actions/contracts";
+import { Button } from "@/components/shared/Button";
+import { FormFeedback } from "@/components/shared/FormField";
+import { Modal } from "@/components/shared/Modal";
 import {
   musicianOpportunityLabels,
   type MusicianOpportunityState,
@@ -45,12 +48,13 @@ export function ApplyToEventModal({
       : availableProjects.length === 0
         ? "Todos tus proyectos activos ya tienen una relación con este evento."
         : undefined);
+  const hasSuccess = Boolean(feedback && !feedback.error);
+  const hasUnsavedChanges = !hasSuccess && Boolean(offerAmount.trim() || message.trim());
 
   function closeModal() {
     if (isPending) return;
     setIsOpen(false);
     setFeedback(null);
-    window.requestAnimationFrame(() => triggerRef.current?.focus());
   }
 
   function openModal() {
@@ -67,7 +71,7 @@ export function ApplyToEventModal({
 
     const parsedAmount = offerAmount.trim() === "" ? undefined : Number(offerAmount);
     if (parsedAmount !== undefined && (!Number.isFinite(parsedAmount) || parsedAmount < 0)) {
-      setFeedback({ error: true, message: "Ingresa un caché pretendido válido." });
+      setFeedback({ error: true, message: "Ingresá un caché pretendido válido." });
       return;
     }
 
@@ -104,138 +108,108 @@ export function ApplyToEventModal({
         Postular mi banda
       </button>
       {unavailableReason && (
-        <p className="mt-2 text-xs leading-relaxed text-neutral-500">{unavailableReason}</p>
+        <p className="mt-2 text-xs leading-relaxed text-subtle-foreground">{unavailableReason}</p>
       )}
 
-      {isOpen && (
-        <div
-          className="atp-modal-backdrop"
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) closeModal();
-          }}
-        >
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
-            onKeyDown={(event) => {
-              if (event.key === "Escape") closeModal();
-            }}
-            className="atp-modal"
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="atp-kicker">Confirmar envío</p>
-                <h2 id={titleId} className="atp-heading mt-1 text-3xl">
-                  Postular a {eventTitle}
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={closeModal}
-                disabled={isPending}
-                aria-label="Cerrar"
-                className="atp-button atp-button-ghost min-h-10 px-3 text-xl"
+      <Modal
+        open={isOpen}
+        onClose={closeModal}
+        eyebrow="Confirmar envío"
+        title={`Postular a ${eventTitle}`}
+        closeLabel="Cerrar postulación"
+        busy={isPending}
+        dirty={hasUnsavedChanges}
+        returnFocusRef={triggerRef}
+        footer={
+          <>
+            <Button variant="secondary" onClick={closeModal} disabled={isPending}>
+              {hasSuccess ? "Cerrar" : "Volver"}
+            </Button>
+            {!hasSuccess && (
+              <Button
+                variant="primary"
+                onClick={submitPostulation}
+                loading={isPending}
+                loadingText="Enviando..."
+                disabled={!selectedProjectId}
               >
-                ×
-              </button>
-            </div>
-
-            <div className="mt-6">
-              <label htmlFor={`${titleId}-project`} className="atp-label">
-                Proyecto musical
-              </label>
-              <select
-                id={`${titleId}-project`}
-                autoFocus
-                value={selectedProjectId}
-                onChange={(event) => setSelectedProjectId(event.target.value)}
-                disabled={isPending || Boolean(feedback && !feedback.error)}
-                className="atp-field mt-2"
-              >
-                {projects.map((project) => (
-                  <option
-                    key={project.id}
-                    value={project.id}
-                    disabled={project.state !== "DISPONIBLE"}
-                  >
-                    {project.nombre} - {musicianOpportunityLabels[project.state]}
-                  </option>
-                ))}
-              </select>
-
-              <label htmlFor={`${titleId}-amount`} className="atp-label mt-5 block">
-                Caché pretendido (opcional)
-              </label>
-              <input
-                id={`${titleId}-amount`}
-                type="number"
-                min="0"
-                step="1"
-                inputMode="numeric"
-                value={offerAmount}
-                onChange={(event) => setOfferAmount(event.target.value)}
-                disabled={isPending || Boolean(feedback && !feedback.error)}
-                placeholder="Ej.: 50000"
-                className="atp-field mt-2"
-              />
-
-              <label htmlFor={`${titleId}-message`} className="atp-label mt-5 block">
-                Mensaje al organizador (opcional)
-              </label>
-              <textarea
-                id={`${titleId}-message`}
-                value={message}
-                onChange={(event) => setMessage(event.target.value)}
-                disabled={isPending || Boolean(feedback && !feedback.error)}
-                maxLength={1000}
-                rows={3}
-                placeholder="Contá brevemente tu propuesta o necesidades técnicas."
-                className="atp-field mt-2"
-              />
-
-              <p className="mt-4 text-sm leading-relaxed text-neutral-400">
-                Al confirmar, enviaremos este proyecto al organizador. La postulación quedará
-                pendiente hasta que sea aceptada o rechazada.
-              </p>
-            </div>
-
-            {feedback && (
-              <p
-                role="status"
-                className={`atp-feedback mt-5 text-sm ${
-                  feedback.error ? "atp-feedback-error" : "atp-feedback-success"
-                }`}
-              >
-                {feedback.message}
-              </p>
+                Confirmar postulación
+              </Button>
             )}
-
-            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <button
-                type="button"
-                onClick={closeModal}
-                disabled={isPending}
-                className="atp-button atp-button-secondary"
-              >
-                {feedback && !feedback.error ? "Cerrar" : "Volver"}
-              </button>
-              {(!feedback || feedback.error) && (
-                <button
-                  type="button"
-                  onClick={submitPostulation}
-                  disabled={isPending || !selectedProjectId}
-                  aria-busy={isPending}
-                  className="atp-button atp-button-primary"
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <div>
+            <label htmlFor={`${titleId}-project`} className="atp-label mb-1.5 block">
+              Proyecto musical
+            </label>
+            <select
+              id={`${titleId}-project`}
+              data-modal-autofocus
+              value={selectedProjectId}
+              onChange={(event) => setSelectedProjectId(event.target.value)}
+              disabled={isPending || hasSuccess}
+              className="atp-field"
+            >
+              {projects.map((project) => (
+                <option
+                  key={project.id}
+                  value={project.id}
+                  disabled={project.state !== "DISPONIBLE"}
                 >
-                  {isPending ? "Enviando..." : "Confirmar postulación"}
-                </button>
-              )}
-            </div>
-          </section>
+                  {project.nombre} - {musicianOpportunityLabels[project.state]}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor={`${titleId}-amount`} className="atp-label mb-1.5 block">
+              Caché pretendido (opcional)
+            </label>
+            <input
+              id={`${titleId}-amount`}
+              type="number"
+              min="0"
+              step="1"
+              inputMode="numeric"
+              value={offerAmount}
+              onChange={(event) => setOfferAmount(event.target.value)}
+              disabled={isPending || hasSuccess}
+              placeholder="Ej.: 50000"
+              className="atp-field"
+            />
+          </div>
+
+          <div>
+            <label htmlFor={`${titleId}-message`} className="atp-label mb-1.5 block">
+              Mensaje al organizador (opcional)
+            </label>
+            <textarea
+              id={`${titleId}-message`}
+              value={message}
+              onChange={(event) => setMessage(event.target.value)}
+              disabled={isPending || hasSuccess}
+              maxLength={1000}
+              rows={3}
+              placeholder="Contá brevemente tu propuesta o necesidades técnicas."
+              className="atp-field"
+            />
+          </div>
+
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Al confirmar, enviaremos este proyecto al organizador. La postulación quedará
+            pendiente hasta que sea aceptada o rechazada.
+          </p>
+
+          {feedback && (
+            <FormFeedback variant={feedback.error ? "error" : "success"}>
+              {feedback.message}
+            </FormFeedback>
+          )}
         </div>
-      )}
+      </Modal>
     </>
   );
 }

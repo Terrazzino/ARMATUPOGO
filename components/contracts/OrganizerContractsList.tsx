@@ -9,6 +9,8 @@ import { DashboardEmptyState } from "@/components/dashboard/DashboardEmptyState"
 import { DeferredNegotiationCard } from "@/components/contracts/DeferredNegotiationCard";
 import { DeferredRatingModal } from "@/components/ratings/DeferredRatingModal";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { TabList } from "@/components/shared/Tabs";
+import { formatShortDateEsAr, formatTime24h } from "@/lib/formatters";
 import { formatAgreedAmount } from "@/lib/musician-engagements";
 import {
   getOrganizerContractActionState,
@@ -84,33 +86,19 @@ export function OrganizerContractsList({
 
   return (
     <div>
-      <div
-        role="tablist"
-        aria-label="Filtrar negociaciones y contrataciones"
-        className="mb-5 flex border-b border-neutral-800"
-      >
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            id={`organizer-contracts-${tab.id}-tab`}
-            type="button"
-            role="tab"
-            aria-selected={activeTab === tab.id}
-            aria-controls="organizer-contracts-panel"
-            onClick={() => selectTab(tab.id)}
-            className={`min-h-11 border-b-2 px-4 text-sm font-bold uppercase tracking-[0.1em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 sm:min-h-10 ${
-              activeTab === tab.id
-                ? "border-red-600 text-white"
-                : "border-transparent text-neutral-500 hover:text-neutral-200"
-            }`}
-          >
-            {tab.label}{" "}
-            <span aria-label={`${groups[tab.id].length} contrataciones`}>
-              ({groups[tab.id].length})
-            </span>
-          </button>
-        ))}
-      </div>
+      <TabList
+        ariaLabel="Filtrar negociaciones y contrataciones"
+        idPrefix="organizer-contracts"
+        defaultPanelId="organizer-contracts-panel"
+        activeTab={activeTab}
+        onChange={selectTab}
+        tabs={tabs.map((tab) => ({
+          id: tab.id,
+          label: tab.label,
+          count: groups[tab.id].length,
+          countAriaLabel: `${groups[tab.id].length} contrataciones`,
+        }))}
+      />
 
       <div
         id="organizer-contracts-panel"
@@ -266,18 +254,11 @@ export function OrganizerContractRow({
         ) : (
           <>
         <TableCell label="Fecha">
-          <time dateTime={contract.evento.startsAt} className="font-bold text-neutral-200">
-            {new Date(contract.evento.startsAt).toLocaleDateString("es-AR", {
-              day: "2-digit",
-              month: "2-digit",
-              year: "numeric",
-            })}
+          <time dateTime={contract.evento.startsAt} className="atp-mono font-bold text-foreground">
+            {formatShortDateEsAr(contract.evento.startsAt)}
           </time>
-          <span className="block text-neutral-500">
-            {new Date(contract.evento.startsAt).toLocaleTimeString("es-AR", {
-              hour: "2-digit",
-              minute: "2-digit",
-            })} hs
+          <span className="atp-mono block text-subtle-foreground">
+            {formatTime24h(contract.evento.startsAt)} hs
           </span>
         </TableCell>
 

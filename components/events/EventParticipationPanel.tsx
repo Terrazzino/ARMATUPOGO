@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DeferredApplyToEventModal } from "@/components/events/DeferredApplyToEventModal";
+import { StatusBadge } from "@/components/shared/StatusBadge";
 import { canShowEventApplication } from "@/lib/event-detail";
 import {
   musicianOpportunityLabels,
@@ -60,10 +61,8 @@ export function EventParticipationPanel({
           {projects.map((project) => (
             <li key={project.id} className="py-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <span className="font-bold text-neutral-100">{project.nombre}</span>
-                <span className="border border-neutral-700 bg-neutral-950 px-2 py-1 text-xs font-bold uppercase tracking-[0.08em] text-neutral-300">
-                  {musicianOpportunityLabels[project.state]}
-                </span>
+                <span className="font-bold text-foreground">{project.nombre}</span>
+                <StatusBadge status={musicianOpportunityLabels[project.state]} />
               </div>
               {opportunityDescriptions[project.state] && (
                 <p className="mt-2 text-sm leading-relaxed text-neutral-400">

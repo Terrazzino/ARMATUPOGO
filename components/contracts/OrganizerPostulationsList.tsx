@@ -7,6 +7,8 @@ import { useRouter } from "next/navigation";
 import { acceptPostulation, rejectPostulation } from "@/app/actions/contracts";
 import { DashboardEmptyState } from "@/components/dashboard/DashboardEmptyState";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { TabList } from "@/components/shared/Tabs";
+import { formatShortDateEsAr, formatTime24h } from "@/lib/formatters";
 import {
   getOrganizerPostulationActionState,
   type OrganizerPostulationGroups,
@@ -51,33 +53,19 @@ export function OrganizerPostulationsList({ groups }: OrganizerPostulationsListP
 
   return (
     <div>
-      <div
-        role="tablist"
-        aria-label="Filtrar postulaciones recibidas"
-        className="mb-5 flex border-b border-neutral-800"
-      >
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            id={`organizer-postulations-${tab.id}-tab`}
-            type="button"
-            role="tab"
-            aria-selected={activeTab === tab.id}
-            aria-controls="organizer-postulations-panel"
-            onClick={() => setActiveTab(tab.id)}
-            className={`min-h-11 border-b-2 px-3 text-xs font-bold uppercase tracking-[0.1em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 sm:min-h-10 sm:px-4 sm:text-sm ${
-              activeTab === tab.id
-                ? "border-red-600 text-white"
-                : "border-transparent text-neutral-500 hover:text-neutral-200"
-            }`}
-          >
-            {tab.label}{" "}
-            <span aria-label={`${groups[tab.id].length} postulaciones`}>
-              ({groups[tab.id].length})
-            </span>
-          </button>
-        ))}
-      </div>
+      <TabList
+        ariaLabel="Filtrar postulaciones recibidas"
+        idPrefix="organizer-postulations"
+        defaultPanelId="organizer-postulations-panel"
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        tabs={tabs.map((tab) => ({
+          id: tab.id,
+          label: tab.label,
+          count: groups[tab.id].length,
+          countAriaLabel: `${groups[tab.id].length} postulaciones`,
+        }))}
+      />
 
       <div
         id="organizer-postulations-panel"
@@ -200,11 +188,11 @@ export function OrganizerPostulationRow({
         ) : (
           <>
           <TableCell label="Fecha del evento">
-            <time dateTime={new Date(postulation.evento.startsAt).toISOString()} className="font-bold text-neutral-200">
-              {new Date(postulation.evento.startsAt).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric" })}
+            <time dateTime={new Date(postulation.evento.startsAt).toISOString()} className="atp-mono font-bold text-foreground">
+              {formatShortDateEsAr(postulation.evento.startsAt)}
             </time>
-            <span className="block text-neutral-500">
-              {new Date(postulation.evento.startsAt).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })} hs
+            <span className="atp-mono block text-subtle-foreground">
+              {formatTime24h(postulation.evento.startsAt)} hs
             </span>
           </TableCell>
           <TableCell label="Nombre del evento">

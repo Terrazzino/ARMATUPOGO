@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { OrganizerContractRow } from "@/components/contracts/OrganizerContractsList";
 import { OrganizerPostulationRow } from "@/components/contracts/OrganizerPostulationsList";
+import { TabList } from "@/components/shared/Tabs";
 import type {
   OrganizerEngagementGroups,
 } from "@/lib/organizer-engagements";
@@ -55,26 +56,20 @@ export function OrganizerEngagements({
         ))}
       </dl>
 
-      <div role="tablist" aria-label="Filtrar postulaciones y contrataciones" className="mb-4 grid grid-cols-2 border-b border-neutral-800 sm:grid-cols-5">
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            id={`organizer-engagements-${tab.id}-tab`}
-            type="button"
-            role="tab"
-            aria-selected={activeTab === tab.id}
-            aria-controls="organizer-engagements-panel"
-            onClick={() => setActiveTab(tab.id)}
-            className={`min-h-11 min-w-0 border-b-2 px-2 text-xs font-bold uppercase tracking-[0.07em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${
-              activeTab === tab.id
-                ? "border-red-600 text-white"
-                : "border-transparent text-neutral-500 hover:text-neutral-200"
-            }`}
-          >
-            {tab.label} <span aria-label={`${groups[tab.id].length} registros`}>({groups[tab.id].length})</span>
-          </button>
-        ))}
-      </div>
+      <TabList
+        ariaLabel="Filtrar postulaciones y contrataciones"
+        idPrefix="organizer-engagements"
+        defaultPanelId="organizer-engagements-panel"
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        className="mb-4"
+        tabs={tabs.map((tab) => ({
+          id: tab.id,
+          label: tab.label,
+          count: groups[tab.id].length,
+          countAriaLabel: `${groups[tab.id].length} registros`,
+        }))}
+      />
 
       <div
         id="organizer-engagements-panel"

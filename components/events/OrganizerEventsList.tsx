@@ -6,6 +6,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { cancelEvent } from "@/app/actions/events";
 import { DashboardEmptyState } from "@/components/dashboard/DashboardEmptyState";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import { TabList } from "@/components/shared/Tabs";
+import { formatShortDateEsAr, formatTime24h } from "@/lib/formatters";
 import {
   canCancelOrganizerEvent,
   getConfirmedBandsCount,
@@ -53,31 +56,19 @@ export function OrganizerEventsList({ groups, now }: OrganizerEventsListProps) {
 
   return (
     <div>
-      <div
-        role="tablist"
-        aria-label="Filtrar eventos del organizador"
-        className="mb-5 flex border-b border-neutral-800"
-      >
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            id={`organizer-events-${tab.id}-tab`}
-            type="button"
-            role="tab"
-            aria-selected={activeTab === tab.id}
-            aria-controls="organizer-events-panel"
-            onClick={() => setActiveTab(tab.id)}
-            className={`min-h-11 border-b-2 px-3 text-xs font-bold uppercase tracking-[0.1em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 sm:min-h-10 sm:px-4 sm:text-sm ${
-              activeTab === tab.id
-                ? "border-red-600 text-white"
-                : "border-transparent text-neutral-500 hover:text-neutral-200"
-            }`}
-          >
-            {tab.label}{" "}
-            <span aria-label={`${groups[tab.id].length} eventos`}>({groups[tab.id].length})</span>
-          </button>
-        ))}
-      </div>
+      <TabList
+        ariaLabel="Filtrar eventos del organizador"
+        idPrefix="organizer-events"
+        defaultPanelId="organizer-events-panel"
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        tabs={tabs.map((tab) => ({
+          id: tab.id,
+          label: tab.label,
+          count: groups[tab.id].length,
+          countAriaLabel: `${groups[tab.id].length} eventos`,
+        }))}
+      />
 
       <div
         id="organizer-events-panel"
@@ -156,18 +147,11 @@ function OrganizerEventRow({
       className={`grid gap-3.5 px-4 py-3.5 transition-colors hover:bg-neutral-900/70 md:grid-cols-2 lg:items-center lg:gap-3 ${gridColumns}`}
     >
       <TableCell label="Fecha">
-        <time dateTime={new Date(event.startsAt).toISOString()} className="font-bold text-neutral-200">
-          {new Date(event.startsAt).toLocaleDateString("es-AR", {
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-          })}
+        <time dateTime={new Date(event.startsAt).toISOString()} className="atp-mono font-bold text-foreground">
+          {formatShortDateEsAr(event.startsAt)}
         </time>
-        <span className="block text-neutral-500">
-          {new Date(event.startsAt).toLocaleTimeString("es-AR", {
-            hour: "2-digit",
-            minute: "2-digit",
-          })} hs
+        <span className="atp-mono block text-subtle-foreground">
+          {formatTime24h(event.startsAt)} hs
         </span>
       </TableCell>
 
@@ -202,17 +186,7 @@ function OrganizerEventRow({
       </TableCell>
 
       <TableCell label="Estado">
-        <span
-          className={`inline-flex border px-2.5 py-1 text-xs font-bold uppercase tracking-wide ${
-            tab === "cancelled"
-              ? "border-red-900/80 bg-red-950/40 text-red-300"
-              : tab === "finished"
-                ? "border-neutral-700 bg-neutral-900 text-neutral-400"
-                : "border-emerald-900 bg-emerald-950/40 text-emerald-300"
-          }`}
-        >
-          {stateLabel}
-        </span>
+        <StatusBadge status={stateLabel} />
       </TableCell>
 
       <TableCell label="Acciones">

@@ -1,7 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
+import { ArrowLeftRight, Check } from "lucide-react";
+import { AppIcon } from "@/components/shared/Icon";
+import { Button } from "@/components/shared/Button";
+import { FormFeedback } from "@/components/shared/FormField";
+import { Modal } from "@/components/shared/Modal";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { formatCurrencyArs, formatShortDateEsAr } from "@/lib/formatters";
 import { createOffer, acceptOffer, rejectOffer, cancelContract } from "@/app/actions/contracts";
 
 export interface NegotiationCardProps {
@@ -43,10 +49,13 @@ export interface NegotiationCardProps {
 }
 
 export function NegotiationCard({ contract, currentUserId }: NegotiationCardProps) {
+  const cancelFormId = useId();
+  const cancelTriggerRef = useRef<HTMLButtonElement>(null);
   const [isExpanding, setIsExpanding] = useState(false);
   const [counterAmount, setCounterAmount] = useState("");
   const [counterMessage, setCounterMessage] = useState("");
   const [cancelReason, setCancelReason] = useState("");
+  const [cancelError, setCancelError] = useState<string | null>(null);
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [feedback, setFeedback] = useState<{ error?: boolean; message: string } | null>(null);
@@ -78,14 +87,14 @@ export function NegotiationCard({ contract, currentUserId }: NegotiationCardProp
     if (result.error) {
       setFeedback({ error: true, message: result.message });
     } else {
-      setFeedback({ error: false, message: "Oferta rechazada" });
+      setFeedback({ error: false, message: "Oferta rechazada." });
     }
   }
 
   async function handleCounterOffer(e: React.FormEvent) {
     e.preventDefault();
     if (!counterAmount || parseFloat(counterAmount) <= 0) {
-      setFeedback({ error: true, message: "Ingresa un monto válido" });
+      setFeedback({ error: true, message: "Ingresá un monto válido." });
       return;
     }
 
@@ -103,7 +112,7 @@ export function NegotiationCard({ contract, currentUserId }: NegotiationCardProp
     if (result.error) {
       setFeedback({ error: true, message: result.message });
     } else {
-      setFeedback({ error: false, message: "Contraoferta enviada" });
+      setFeedback({ error: false, message: "Contraoferta enviada." });
       setCounterAmount("");
       setCounterMessage("");
     }
@@ -112,11 +121,12 @@ export function NegotiationCard({ contract, currentUserId }: NegotiationCardProp
   async function handleCancelContract(e: React.FormEvent) {
     e.preventDefault();
     if (!cancelReason || cancelReason.trim().length < 5) {
-      setFeedback({ error: true, message: "Indica un motivo de al menos 5 caracteres" });
+      setCancelError("Indicá un motivo de al menos 5 caracteres.");
       return;
     }
 
     setIsLoading(true);
+    setCancelError(null);
     const result = await cancelContract({
       contratacionId: contract.id,
       motivoCancelacion: cancelReason,
@@ -124,26 +134,33 @@ export function NegotiationCard({ contract, currentUserId }: NegotiationCardProp
     setIsLoading(false);
 
     if (result.error) {
-      setFeedback({ error: true, message: result.message });
+      setCancelError(result.message);
     } else {
       setShowCancelModal(false);
-      setFeedback({ error: false, message: "Contratación cancelada" });
+      setCancelReason("");
+      setCancelError(null);
+      setFeedback({ error: false, message: "Contratación cancelada." });
     }
+  }
+
+  function closeCancelModal() {
+    if (isLoading) return;
+    setShowCancelModal(false);
+    setCancelError(null);
   }
 
   return (
     <article className="atp-card space-y-4 p-5 sm:p-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-neutral-800">
+      <div className="flex flex-col justify-between gap-3 border-b border-border-subtle pb-3 sm:flex-row sm:items-center">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
-            Fecha: {new Date(contract.evento.startsAt).toLocaleDateString("es-AR")}
+          <span className="atp-mono text-xs font-semibold uppercase tracking-wider text-subtle-foreground">
+            Fecha: {formatShortDateEsAr(contract.evento.startsAt)}
           </span>
           <h4 className="atp-heading mt-1 text-xl">
             {contract.evento.titulo}
           </h4>
-          <p className="text-xs text-neutral-400">
-            Banda: <strong className="text-neutral-200">{contract.proyectoMusical.nombre}</strong> ({contract.proyectoMusical.genero}) • Organizador: {contract.organizador.nombre} {contract.organizador.apellido}
+          <p className="text-xs text-muted-foreground">
+            Banda: <strong className="text-foreground">{contract.proyectoMusical.nombre}</strong> ({contract.proyectoMusical.genero}) • Organizador: {contract.organizador.nombre} {contract.organizador.apellido}
           </p>
         </div>
         <div>
@@ -152,84 +169,77 @@ export function NegotiationCard({ contract, currentUserId }: NegotiationCardProp
       </div>
 
       {feedback && (
-        <div
-          role={feedback.error ? "alert" : "status"}
-          className={`atp-feedback text-sm ${
-            feedback.error
-              ? "atp-feedback-error"
-              : "atp-feedback-success"
-          }`}
-        >
+        <FormFeedback variant={feedback.error ? "error" : "success"}>
           {feedback.message}
-        </div>
+        </FormFeedback>
       )}
 
-      {/* Agreed amount badge if agreed */}
       {contract.estado === "ACORDADO" && (
-        <div className="flex items-center justify-between border border-emerald-800 bg-emerald-950/40 p-4">
+        <div className="flex items-center justify-between rounded-sm border border-success-border bg-success-bg p-4">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wide text-emerald-300">Monto Definitivo Pactado</span>
-            <p className="text-2xl font-bold text-emerald-200">
-              ${contract.montoPactado ? Number(contract.montoPactado.toString()).toLocaleString("es-AR") : "0"}
+            <span className="text-xs font-semibold uppercase tracking-wide text-success-text">
+              Monto definitivo pactado
+            </span>
+            <p className="atp-mono text-2xl font-bold text-foreground">
+              {formatCurrencyArs(contract.montoPactado) ?? "$0"}
             </p>
           </div>
-          <span className="text-2xl" aria-hidden="true">🤝</span>
+          <StatusBadge status="ACORDADO" />
         </div>
       )}
 
-      {/* Cancellation note if cancelled */}
       {contract.estado === "CANCELADO" && (
-        <div className="atp-feedback atp-feedback-error text-sm">
+        <FormFeedback variant="error">
           <strong>Motivo de cancelación:</strong> {contract.motivoCancelacion || "No especificado"}
-        </div>
+        </FormFeedback>
       )}
 
-      {/* Latest Offer Details */}
       {latestOffer && contract.estado !== "ACORDADO" && contract.estado !== "CANCELADO" && (
-        <div className="space-y-2 border border-neutral-700 bg-neutral-800 p-4">
+        <div className="space-y-2 rounded-sm border border-border-subtle bg-surface-elevated p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="atp-label text-neutral-400">
+            <span className="atp-label">
               {isSender ? "Tu última propuesta" : "Propuesta económica recibida"}
             </span>
             <StatusBadge status={latestOffer.estado} />
           </div>
 
-          <p className="text-2xl font-bold text-white">
-            ${Number(latestOffer.monto.toString()).toLocaleString("es-AR")}
+          <p className="atp-mono text-2xl font-bold text-foreground">
+            {formatCurrencyArs(latestOffer.monto) ?? "$0"}
           </p>
 
           {latestOffer.mensaje && (
-            <p className="text-sm italic leading-relaxed text-neutral-400">
+            <p className="text-sm italic leading-relaxed text-muted-foreground">
               &ldquo;{latestOffer.mensaje}&rdquo;
             </p>
           )}
 
-          {/* Action buttons if received offer */}
           {canActOnOffer && (
-            <div className="flex flex-wrap gap-2 pt-3 border-t border-neutral-700">
-              <button
-                type="button"
+            <div className="flex flex-wrap gap-2 border-t border-border-subtle pt-3">
+              <Button
+                variant="primary"
+                size="sm"
                 onClick={() => handleAccept(latestOffer.id)}
                 disabled={isLoading}
-                className="atp-button atp-button-primary text-xs"
+                leftIcon={<AppIcon icon={Check} size="sm" />}
               >
-                ✓ Aceptar Oferta y Cerrar Acuerdo
-              </button>
-              <button
-                type="button"
+                Aceptar oferta y cerrar acuerdo
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => setIsExpanding(!isExpanding)}
-                className="atp-button atp-button-secondary text-xs"
+                leftIcon={<AppIcon icon={ArrowLeftRight} size="sm" />}
               >
-                ⇄ Enviar Contraoferta
-              </button>
-              <button
-                type="button"
+                Enviar contraoferta
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={() => handleReject(latestOffer.id)}
                 disabled={isLoading}
-                className="atp-button atp-button-ghost text-xs"
               >
                 Rechazar
-              </button>
+              </Button>
             </div>
           )}
         </div>
@@ -238,25 +248,28 @@ export function NegotiationCard({ contract, currentUserId }: NegotiationCardProp
       {!latestOffer && contract.estado === "NEGOCIANDO" && (
         <div className="atp-feedback flex flex-col items-start justify-between gap-3 text-sm sm:flex-row sm:items-center">
           <span>Postulación inicial sin propuesta económica enviada aún.</span>
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => setIsExpanding(!isExpanding)}
-            className="atp-button atp-button-secondary shrink-0 text-xs"
+            className="shrink-0"
           >
-            Iniciar Negociación
-          </button>
+            Iniciar negociación
+          </Button>
         </div>
       )}
 
-      {/* Counter-offer Form accordion */}
       {isExpanding && !isFinalState && (
-        <form onSubmit={handleCounterOffer} className="space-y-3 border border-neutral-700 bg-neutral-800 p-4">
+        <form
+          onSubmit={handleCounterOffer}
+          className="space-y-3 rounded-sm border border-border-subtle bg-surface-elevated p-4"
+        >
           <h5 className="atp-heading text-lg">
-            Enviar Contraoferta
+            Enviar contraoferta
           </h5>
 
           <div>
-            <label htmlFor={`counter-amount-${contract.id}`} className="atp-label mb-2 block">
+            <label htmlFor={`counter-amount-${contract.id}`} className="atp-label mb-1.5 block">
               Nuevo monto propuesto ($) *
             </label>
             <input
@@ -272,8 +285,8 @@ export function NegotiationCard({ contract, currentUserId }: NegotiationCardProp
           </div>
 
           <div>
-            <label htmlFor={`counter-message-${contract.id}`} className="atp-label mb-2 block">
-              Mensaje o justificación (Opcional)
+            <label htmlFor={`counter-message-${contract.id}`} className="atp-label mb-1.5 block">
+              Mensaje o justificación (opcional)
             </label>
             <textarea
               placeholder="Explicación de la contrapropuesta..."
@@ -286,91 +299,95 @@ export function NegotiationCard({ contract, currentUserId }: NegotiationCardProp
             />
           </div>
 
-          <div className="flex flex-wrap justify-end gap-2 border-t border-neutral-700 pt-3">
-            <button
-              type="button"
-              onClick={() => setIsExpanding(false)}
-              className="atp-button atp-button-ghost text-xs"
-            >
+          <div className="flex flex-wrap justify-end gap-2 border-t border-border-subtle pt-3">
+            <Button variant="ghost" size="sm" onClick={() => setIsExpanding(false)}>
               Cancelar
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              disabled={isLoading}
-              aria-busy={isLoading}
-              className="atp-button atp-button-primary text-xs"
+              variant="primary"
+              size="sm"
+              loading={isLoading}
+              loadingText="Enviando..."
             >
-              {isLoading ? "Enviando..." : "Enviar Propuesta"}
-            </button>
+              Enviar propuesta
+            </Button>
           </div>
         </form>
       )}
 
-      {/* Footer controls: Cancelation */}
       {!isFinalState && (
         <div className="flex justify-end pt-2">
-          <button
-            type="button"
-            onClick={() => setShowCancelModal(true)}
-            className="atp-button atp-button-ghost text-xs text-red-400 hover:text-red-300"
+          <Button
+            ref={cancelTriggerRef}
+            variant="danger"
+            size="sm"
+            onClick={() => {
+              setCancelError(null);
+              setShowCancelModal(true);
+            }}
           >
-            Cancelar Contratación
-          </button>
+            Cancelar contratación
+          </Button>
         </div>
       )}
 
-      {/* Cancel Modal */}
-      {showCancelModal && (
-        <div className="atp-modal-backdrop">
-          <div
-            className="atp-modal space-y-4"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={`cancel-contract-title-${contract.id}`}
-          >
-            <h4 id={`cancel-contract-title-${contract.id}`} className="atp-heading text-2xl">
-              ¿Seguro que deseas cancelar esta contratación?
-            </h4>
-            <p className="text-sm text-neutral-400">
-              Esta acción dará de baja la negociación y no podrá reactivarse.
-            </p>
+      <Modal
+        open={showCancelModal}
+        onClose={closeCancelModal}
+        title="¿Seguro que querés cancelar esta contratación?"
+        subtitle="Esta acción dará de baja la negociación y no podrá reactivarse."
+        closeLabel="Cerrar cancelación de contratación"
+        size="sm"
+        busy={isLoading}
+        dirty={Boolean(cancelReason.trim())}
+        returnFocusRef={cancelTriggerRef}
+        footer={
+          <>
+            <Button variant="ghost" size="sm" onClick={closeCancelModal} disabled={isLoading}>
+              Volver
+            </Button>
+            <Button
+              type="submit"
+              form={cancelFormId}
+              variant="danger"
+              size="sm"
+              loading={isLoading}
+              loadingText="Cancelando..."
+            >
+              Confirmar cancelación
+            </Button>
+          </>
+        }
+      >
+        {cancelError && (
+          <FormFeedback variant="error" className="mb-4">
+            {cancelError}
+          </FormFeedback>
+        )}
 
-            <form onSubmit={handleCancelContract} className="space-y-3">
-              <div>
-                <label htmlFor={`cancel-reason-${contract.id}`} className="atp-label mb-2 block">
-                  Motivo de cancelación *
-                </label>
-                <textarea
-                  id={`cancel-reason-${contract.id}`}
-                  value={cancelReason}
-                  onChange={(e) => setCancelReason(e.target.value)}
-                  placeholder="Explica el motivo..."
-                  rows={3}
-                  className="atp-field"
-                />
-              </div>
-
-              <div className="flex flex-wrap justify-end gap-2 border-t border-neutral-800 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setShowCancelModal(false)}
-                  className="atp-button atp-button-ghost text-xs"
-                >
-                  Volver
-                </button>
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  aria-busy={isLoading}
-                  className="atp-button atp-button-danger text-xs"
-                >
-                  {isLoading ? "Cancelando..." : "Confirmar Cancelación"}
-                </button>
-              </div>
-            </form>
+        <form id={cancelFormId} onSubmit={handleCancelContract} className="space-y-3">
+          <div>
+            <label htmlFor={`cancel-reason-${contract.id}`} className="atp-label mb-1.5 block">
+              Motivo de cancelación *
+            </label>
+            <textarea
+              id={`cancel-reason-${contract.id}`}
+              data-modal-autofocus
+              value={cancelReason}
+              onChange={(e) => {
+                setCancelReason(e.target.value);
+                if (cancelError) setCancelError(null);
+              }}
+              aria-invalid={Boolean(cancelError)}
+              placeholder="Explicá el motivo..."
+              rows={3}
+              disabled={isLoading}
+              className={`atp-field ${cancelError ? "border-danger-text" : ""}`}
+            />
           </div>
-        </div>
-      )}
+        </form>
+      </Modal>
     </article>
   );
 }
