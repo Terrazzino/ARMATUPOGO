@@ -143,6 +143,7 @@
   --font-body: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-display: var(--font-bebas-neue);
+  --font-editorial: var(--font-editorial-display);
 
   /* Shape radii */
   --radius-xs: var(--radius-xs);
@@ -196,6 +197,14 @@ body {
     max-width: var(--content-max-width);
     margin-inline: auto;
     padding-inline: var(--page-gutter);
+  }
+
+  /* Wider editorial container for public Home / Header / Footer without altering dashboards */
+  .atp-editorial-container {
+    width: 100%;
+    max-width: 88rem;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 2.75vw, 2.25rem);
   }
 
   .atp-mono {
@@ -455,36 +464,71 @@ body {
   text-transform: uppercase;
 }
 
-.home-hero {
+/* Editorial typography & surfaces (Rock Editorial Premium — Phase 4A.3) */
+.font-editorial-display {
+  font-family: var(--font-editorial-display), var(--font-bebas-neue), Impact, sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  text-transform: uppercase;
+}
+
+.home-editorial-surface {
   background-color: var(--color-canvas);
   background-image:
-    linear-gradient(105deg, rgba(13, 13, 12, 0.98) 0%, rgba(13, 13, 12, 0.88) 58%, rgba(80, 7, 10, 0.38) 100%),
-    repeating-linear-gradient(-12deg, transparent 0 42px, rgba(255, 255, 255, 0.025) 43px 44px);
+    linear-gradient(rgba(13, 13, 12, 0.72), rgba(13, 13, 12, 0.72)),
+    url("/branding/editorial/editorial-grain.webp");
+  background-repeat: repeat;
+  background-size: auto, 380px 380px;
 }
 
-.home-hero-mark {
-  position: absolute;
-  top: clamp(1.5rem, 4vw, 4rem);
-  right: clamp(-8rem, -7vw, -5rem);
-  width: clamp(28rem, 40vw, 38rem);
-  aspect-ratio: 1;
-  background: url("/branding/arma-tu-pogo-logo.optimized.webp") center / contain no-repeat;
-  opacity: 0.085;
-  filter: grayscale(0.35) sepia(0.7) saturate(5) hue-rotate(315deg) brightness(0.65) contrast(1.2) blur(3px);
-  mix-blend-mode: screen;
-  transform: rotate(-5deg) scale(1.03);
-  pointer-events: none;
-  user-select: none;
+.home-hero-scrim {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(13, 13, 12, 0.16) 0%,
+      rgba(13, 13, 12, 0.46) 44%,
+      rgba(13, 13, 12, 0.86) 76%,
+      var(--color-canvas) 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(13, 13, 12, 0.82) 0%,
+      rgba(13, 13, 12, 0.4) 48%,
+      rgba(13, 13, 12, 0.04) 100%
+    );
 }
 
-@media (max-width: 640px) {
-  .home-hero-mark {
-    top: 5rem;
-    right: -11rem;
-    width: 24rem;
-    opacity: 0.065;
-    filter: grayscale(0.35) sepia(0.7) saturate(5) hue-rotate(315deg) brightness(0.6) contrast(1.2) blur(4px);
+@media (min-width: 48rem) {
+  .home-hero-scrim {
+    background:
+      linear-gradient(
+        90deg,
+        rgba(13, 13, 12, 0.88) 0%,
+        rgba(13, 13, 12, 0.72) 22%,
+        rgba(13, 13, 12, 0.34) 38%,
+        rgba(13, 13, 12, 0.06) 52%,
+        rgba(13, 13, 12, 0) 64%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(13, 13, 12, 0.12) 0%,
+        rgba(13, 13, 12, 0) 14%,
+        rgba(13, 13, 12, 0) 56%,
+        rgba(13, 13, 12, 0.58) 78%,
+        rgba(13, 13, 12, 0.92) 92%,
+        var(--color-canvas) 100%
+      );
   }
+}
+
+.home-edge-fade-bottom {
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 68%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 68%, transparent 100%);
+}
+
+.home-edge-fade-top {
+  -webkit-mask-image: linear-gradient(0deg, #000 0%, #000 60%, transparent 100%);
+  mask-image: linear-gradient(0deg, #000 0%, #000 60%, transparent 100%);
 }
 
 .home-events-board {
@@ -532,7 +576,8 @@ body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html:has(.home-typography) {
+  html:has(.home-typography),
+  html:has(.atp-page) {
     scroll-behavior: smooth;
   }
 }

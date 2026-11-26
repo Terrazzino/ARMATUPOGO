@@ -1,6 +1,20 @@
+import Image from "next/image";
 import Link from "next/link";
+import {
+  ArrowRight,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Handshake,
+  MapPin,
+  Search,
+  Star,
+  Users,
+} from "lucide-react";
 import { Navbar } from "@/components/shared/Navbar";
 import { Footer } from "@/components/shared/Footer";
+import { EmptyState } from "@/components/shared/EmptyState";
+import { AppIcon } from "@/components/shared/Icon";
 import { getPaginatedPublicEvents } from "@/app/actions/events";
 import { EventCard } from "@/components/events/EventCard";
 
@@ -11,6 +25,29 @@ interface HomeProps {
     page?: string | string[];
   }>;
 }
+
+const HOW_IT_WORKS_PILLARS = [
+  {
+    icon: Calendar,
+    title: "Encontrá recitales",
+    description: "Descubrí la cartelera local.",
+  },
+  {
+    icon: Users,
+    title: "Conectá con bandas",
+    description: "Conocé proyectos de la escena.",
+  },
+  {
+    icon: Handshake,
+    title: "Organizá eventos",
+    description: "Publicá fechas y contratá músicos.",
+  },
+  {
+    icon: Star,
+    title: "Construí reputación",
+    description: "Valoraciones reales de la comunidad.",
+  },
+] as const;
 
 function firstParam(value?: string | string[]) {
   return Array.isArray(value) ? value[0] : value;
@@ -25,7 +62,9 @@ function getPageItems(currentPage: number, totalPages: number): Array<number | "
   if (totalPages <= 7) return Array.from({ length: totalPages }, (_, index) => index + 1);
 
   const pages = new Set([1, totalPages, currentPage - 1, currentPage, currentPage + 1]);
-  const validPages = [...pages].filter((page) => page > 0 && page <= totalPages).sort((a, b) => a - b);
+  const validPages = [...pages]
+    .filter((page) => page > 0 && page <= totalPages)
+    .sort((a, b) => a - b);
   const items: Array<number | "ellipsis"> = [];
 
   validPages.forEach((page, index) => {
@@ -45,12 +84,23 @@ function getPageHref(page: number, filters: { search?: string; city?: string }) 
   return `${search ? `/?${search}` : "/"}#cartelera`;
 }
 
+function getEventGridClass(count: number) {
+  if (count === 1) {
+    return "grid grid-cols-1 max-w-[35rem]";
+  }
+  if (count === 2) {
+    return "grid grid-cols-1 gap-5 md:grid-cols-2 max-w-[66rem]";
+  }
+  return "grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3";
+}
+
 export default async function Home({ searchParams }: HomeProps) {
   const params = await searchParams;
   const filters = {
     search: firstParam(params.search),
     city: firstParam(params.city),
   };
+  const hasFilters = Boolean(filters.search || filters.city);
   const { events, totalPages, currentPage } = await getPaginatedPublicEvents({
     ...filters,
     page: parsePage(firstParam(params.page)),
@@ -58,114 +108,310 @@ export default async function Home({ searchParams }: HomeProps) {
   const pageItems = getPageItems(currentPage, totalPages);
 
   return (
-    <div className="home-typography min-h-screen flex flex-col bg-slate-950 text-white">
+    <div className="atp-page home-editorial-surface flex min-h-screen flex-col text-foreground">
       <Navbar />
 
-      <main className="flex-1">
-        <section className="home-hero relative overflow-hidden border-b border-neutral-800">
-          <div className="home-hero-mark" aria-hidden="true" />
-          <div className="relative z-10 mx-auto max-w-7xl px-4 pb-6 pt-8 sm:px-6 sm:pb-7 sm:pt-8 lg:px-8 lg:pb-7 lg:pt-8">
-            <div className="max-w-6xl">
-              <h1 className="home-display max-w-6xl text-5xl font-black uppercase leading-[0.92] tracking-[-0.025em] text-white sm:text-6xl lg:text-[clamp(4.75rem,6vw,5rem)] lg:whitespace-nowrap">
-                ¿Cuál es tu próximo <span className="text-red-600">pogo?</span>
+      <main className="relative flex-1 overflow-x-clip">
+        {/* Peripheral torn-poster edge — left Hero frame (wide desktop only) */}
+        <div
+          aria-hidden="true"
+          className="home-edge-fade-bottom pointer-events-none absolute left-0 top-0 z-20 hidden h-[34rem] w-12 overflow-hidden xl:block 2xl:w-16"
+        >
+          <Image
+            src="/branding/editorial/editorial-edge.webp"
+            alt=""
+            width={253}
+            height={1400}
+            className="h-full w-full object-cover object-left opacity-95"
+          />
+        </div>
+
+        {/* Hero Editorial + Integrated Search & Pillars */}
+        <section className="relative overflow-x-clip">
+          {/* Provisional atmospheric concert photography — replaceable via public/branding/home-hero.optimized.webp */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+            <Image
+              src="/branding/home-hero.optimized.webp"
+              alt=""
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover object-[68%_24%] sm:object-[74%_30%] lg:object-[78%_34%]"
+            />
+            <div className="home-hero-scrim absolute inset-0" />
+          </div>
+
+          <div className="atp-editorial-container relative z-10 pb-5 pt-7 sm:pb-6 sm:pt-9 lg:pb-6 lg:pt-10">
+            <div className="max-w-3xl">
+              <p className="text-xs font-semibold tracking-[0.24em] text-signal-red uppercase sm:text-[0.8125rem]">
+                Rosario · Escena independiente
+              </p>
+
+              <h1 className="font-editorial-display mt-2.5 overflow-visible text-[clamp(3.15rem,12vw,6.6rem)] leading-[0.88] tracking-[-0.015em] text-foreground sm:text-[clamp(4.1rem,7.6vw,6.6rem)]">
+                <span className="inline-block pr-1">¿Cuál es tu</span>{" "}
+                <br />
+                <span className="inline-flex flex-wrap items-center gap-x-3 sm:gap-x-4">
+                  <span className="pr-1">próximo</span>{" "}
+                  <span className="relative inline-block px-[0.26em] py-[0.04em] text-ink-dark">
+                    <Image
+                      src="/branding/editorial/paper-red.webp"
+                      alt=""
+                      aria-hidden="true"
+                      width={900}
+                      height={201}
+                      priority
+                      className="pointer-events-none absolute -inset-x-[0.14em] -inset-y-[0.04em] h-[calc(100%+0.08em)] w-[calc(100%+0.28em)] max-w-none object-fill"
+                    />
+                    <span className="relative z-10 pr-1">pogo?</span>
+                  </span>
+                </span>
               </h1>
-              <div className="mt-4 max-w-2xl border-l-2 border-red-600 pl-4 text-base leading-[1.45] text-neutral-200">
-                <p>
-                  Descubrí recitales, fechas y festivales de la escena independiente. Buscá tu
-                  próxima noche en vivo, sumate al pogo y explorá eventos cerca tuyo.
-                </p>
-                <p className="mt-2 text-neutral-500">
-                  Si sos parte de una banda u organizás fechas, registrate para publicar,
-                  postularte y mover la escena.
-                </p>
-              </div>
+
+              <p className="mt-4 max-w-[35rem] border-l-[3px] border-brand-red pl-4 text-[0.9375rem] leading-[1.5] text-foreground/95 sm:mt-5 sm:text-base">
+                Descubrí recitales, fechas y festivales de la escena independiente. Conectá con
+                bandas y organizadores, sumate a la movida y explorá eventos cerca tuyo.
+              </p>
             </div>
 
+            {/* Integrated Search Bar */}
             <form
               method="GET"
               aria-label="Buscar recitales"
-              className="mt-5 grid gap-3 border-y border-neutral-700 bg-neutral-950/95 p-3 sm:grid-cols-[1fr_0.55fr_auto]"
+              className="mt-6 flex flex-col gap-2.5 md:mt-7 md:flex-row md:items-stretch"
             >
-              <label className="sr-only" htmlFor="home-search">Evento, banda o lugar</label>
-              <input
-                id="home-search"
-                type="search"
-                name="search"
-                defaultValue={filters.search || ""}
-                placeholder="Banda, evento o lugar"
-                className="min-h-12 border border-neutral-700 bg-black px-4 text-sm text-white placeholder:text-neutral-500 transition-colors hover:border-neutral-600 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500 sm:min-h-11"
-              />
-              <label className="sr-only" htmlFor="home-city">Ciudad</label>
-              <input
-                id="home-city"
-                type="search"
-                name="city"
-                defaultValue={filters.city || ""}
-                placeholder="Ciudad"
-                className="min-h-12 border border-neutral-700 bg-black px-4 text-sm text-white placeholder:text-neutral-500 transition-colors hover:border-neutral-600 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500 sm:min-h-11"
-              />
+              <div className="flex flex-1 flex-col overflow-hidden rounded-sm border border-border-control/90 bg-canvas/85 transition-colors focus-within:border-signal-red sm:flex-row sm:items-stretch">
+                <div className="relative flex flex-1 items-center">
+                  <label className="sr-only" htmlFor="home-search">
+                    Evento, banda o lugar
+                  </label>
+                  <Search
+                    size={21}
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-4 shrink-0 text-muted-foreground"
+                  />
+                  <input
+                    id="home-search"
+                    type="search"
+                    name="search"
+                    defaultValue={filters.search || ""}
+                    placeholder="Banda, evento o lugar"
+                    className="min-h-[3.25rem] w-full bg-transparent py-2.5 pl-12 pr-4 text-[0.9375rem] text-foreground placeholder:text-subtle-foreground focus:outline-none md:min-h-[3.75rem] md:text-base"
+                  />
+                </div>
+
+                <div
+                  aria-hidden="true"
+                  className="h-px bg-border-subtle sm:my-3 sm:h-auto sm:w-px"
+                />
+
+                <div className="relative flex items-center sm:w-56 md:w-68 lg:w-76">
+                  <label className="sr-only" htmlFor="home-city">
+                    Ciudad
+                  </label>
+                  <MapPin
+                    size={21}
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-4 shrink-0 text-muted-foreground"
+                  />
+                  <input
+                    id="home-city"
+                    type="search"
+                    name="city"
+                    defaultValue={filters.city || ""}
+                    placeholder="Ciudad"
+                    className="min-h-[3.25rem] w-full bg-transparent py-2.5 pl-12 pr-4 text-[0.9375rem] text-foreground placeholder:text-subtle-foreground focus:outline-none md:min-h-[3.75rem] md:text-base"
+                  />
+                </div>
+              </div>
+
               <button
                 type="submit"
-                className="min-h-12 bg-red-600 px-6 text-sm font-black uppercase tracking-wider text-white transition-colors hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:min-h-11"
+                className="atp-button atp-button-primary min-h-[3.25rem] whitespace-nowrap px-7 text-[0.9375rem] font-bold md:min-h-[3.75rem] md:px-9 md:text-base"
               >
-                Buscar fechas
+                <span>Buscar fechas</span>
+                <AppIcon icon={ArrowRight} size="md" />
               </button>
             </form>
+
+            {/* Franja ¿Cómo funciona? — integrada orgánicamente a la composición del Hero */}
+            <div
+              id="como-funciona"
+              aria-label="Cómo funciona Arma tu pogo"
+              className="mt-5 scroll-mt-20 pt-2 sm:mt-6"
+            >
+              <ul className="grid grid-cols-1 divide-y divide-border-subtle/50 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x lg:divide-border-subtle/60">
+                {HOW_IT_WORKS_PILLARS.map((pillar, index) => {
+                  const PillarIcon = pillar.icon;
+                  return (
+                    <li
+                      key={pillar.title}
+                      className={`flex items-start gap-3.5 py-3 sm:px-5 sm:py-2.5 lg:py-1 ${
+                        index === 0 ? "sm:pl-0 lg:pl-0" : ""
+                      } ${index === HOW_IT_WORKS_PILLARS.length - 1 ? "lg:pr-0" : ""}`}
+                    >
+                      <PillarIcon
+                        size={30}
+                        strokeWidth={1.6}
+                        aria-hidden="true"
+                        className="mt-0.5 shrink-0 text-foreground/90"
+                      />
+                      <div className="min-w-0">
+                        <h2 className="text-[0.9375rem] font-semibold leading-snug text-foreground">
+                          {pillar.title}
+                        </h2>
+                        <p className="mt-0.5 text-[0.8125rem] leading-snug text-muted-foreground">
+                          {pillar.description}
+                        </p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           </div>
         </section>
 
-        <section id="cartelera" aria-labelledby="events-heading" className="home-events-board pb-12 pt-5 sm:pb-14 sm:pt-6">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mb-5 border-b border-neutral-700 pb-4">
-              <div>
-                <p className="home-heading mb-2 text-sm font-black uppercase leading-none tracking-[0.18em] text-red-400">
-                  La próxima fecha empieza acá
-                </p>
-                <h2 id="events-heading" className="home-display text-3xl font-black uppercase tracking-tight text-white sm:text-4xl">
-                  Cartelera de recitales
-                </h2>
+        {/* Próximas fechas */}
+        <section
+          id="cartelera"
+          aria-labelledby="events-heading"
+          className="relative scroll-mt-20 pb-10 pt-5 sm:pb-12 sm:pt-6 lg:pb-14 lg:pt-7"
+        >
+          {/* Peripheral torn-poster edge — right Cartelera accent (mirrored, wide desktop only) */}
+          <div
+            aria-hidden="true"
+            className="home-edge-fade-top pointer-events-none absolute bottom-0 right-0 z-0 hidden h-[22rem] w-10 overflow-hidden xl:block 2xl:w-14"
+          >
+            <Image
+              src="/branding/editorial/editorial-edge.webp"
+              alt=""
+              width={253}
+              height={1400}
+              className="h-full w-full -scale-x-100 object-cover object-left opacity-85"
+            />
+          </div>
+
+          <div className="atp-editorial-container relative z-10">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-7">
+              <div className="relative inline-block px-6 py-3 sm:px-8 sm:py-3.5">
+                <Image
+                  src="/branding/editorial/paper-cream.webp"
+                  alt=""
+                  aria-hidden="true"
+                  width={1000}
+                  height={222}
+                  className="pointer-events-none absolute inset-0 h-full w-full object-fill"
+                />
+                <div className="relative z-10">
+                  <h2
+                    id="events-heading"
+                    className="font-editorial-display overflow-visible pr-1 text-[clamp(2.2rem,4.6vw,3.35rem)] leading-none tracking-[-0.01em] text-ink-dark"
+                  >
+                    Próximas fechas
+                    <span className="sr-only"> — Cartelera de recitales</span>
+                  </h2>
+                  <span
+                    aria-hidden="true"
+                    className="mt-1 block h-[3px] w-[92%] rounded-full bg-brand-red"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4">
+                {hasFilters && (
+                  <Link
+                    href="/#cartelera"
+                    className="text-sm font-semibold text-signal-red transition-colors hover:text-signal-red-hover hover:underline"
+                  >
+                    Limpiar búsqueda
+                  </Link>
+                )}
+                <Link
+                  href="/events"
+                  className="inline-flex min-h-11 items-center gap-2 border-b border-border-control pb-1 text-[0.9375rem] font-semibold text-foreground transition-colors hover:border-signal-red hover:text-signal-red sm:text-base"
+                >
+                  <span>Ver toda la cartelera</span>
+                  <AppIcon icon={ArrowRight} size="md" className="text-signal-red" />
+                </Link>
               </div>
             </div>
 
             {events.length === 0 ? (
-              <div className="border border-dashed border-neutral-700 bg-neutral-950 px-6 py-14 text-center">
-                <h3 className="home-heading text-xl font-black text-white">No encontramos fechas</h3>
-                <p className="mx-auto mt-2 max-w-md text-sm text-neutral-400">
-                  Probá con otra banda, evento, lugar o ciudad. También podés volver a la cartelera completa.
-                </p>
-                {(filters.search || filters.city) && (
-                  <Link href="/" className="mt-5 inline-block font-bold text-red-400 hover:underline">
-                    Limpiar búsqueda
-                  </Link>
-                )}
-              </div>
+              <EmptyState
+                className="mx-0 max-w-[34rem] text-left [&_.mb-3]:justify-start [&_.mt-5]:justify-start [&_p]:mx-0"
+                visual={
+                  <Image
+                    src="/branding/calendario-256.webp"
+                    alt=""
+                    width={64}
+                    height={64}
+                    className="h-16 w-16 object-contain"
+                  />
+                }
+                title="No encontramos fechas"
+                description={
+                  hasFilters
+                    ? "Probá con otra banda, evento, lugar o ciudad. También podés volver a la cartelera completa."
+                    : "Todavía no hay recitales publicados para mostrar. Explorá las bandas activas o volvé pronto."
+                }
+                action={
+                  hasFilters ? (
+                    <Link href="/#cartelera" className="atp-button atp-button-secondary text-sm">
+                      Limpiar búsqueda
+                    </Link>
+                  ) : (
+                    <Link href="/projects" className="atp-button atp-button-secondary text-sm">
+                      Explorar bandas y proyectos
+                    </Link>
+                  )
+                }
+              />
             ) : (
               <>
-                <div className="event-card-grid">
+                <div className={getEventGridClass(events.length)}>
                   {events.map((event, index) => (
-                    <EventCard key={event.id} event={event} prioritizeImage={index === 0} />
+                    <EventCard
+                      key={event.id}
+                      event={event}
+                      variant="horizontal"
+                      featured={events.length === 1}
+                      prioritizeImage={index === 0}
+                    />
                   ))}
                 </div>
 
                 {totalPages > 1 && (
-                  <nav aria-label="Páginas de la cartelera" className="mt-8 flex items-center justify-center gap-2">
+                  <nav
+                    aria-label="Páginas de la cartelera"
+                    className="mt-10 flex flex-wrap items-center justify-center gap-2"
+                  >
                     {currentPage > 1 ? (
                       <Link
                         href={getPageHref(currentPage - 1, filters)}
                         aria-label="Ir a la página anterior"
-                        className="grid h-9 min-w-9 place-items-center border border-neutral-700 bg-black/70 px-2 text-sm font-bold text-neutral-200 transition-colors hover:border-red-500 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm border border-border-control bg-surface px-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-hover"
                       >
-                        ←
+                        <AppIcon icon={ChevronLeft} size="sm" />
                       </Link>
                     ) : (
-                      <span aria-disabled="true" aria-label="No hay página anterior" className="grid h-9 min-w-9 cursor-not-allowed place-items-center border border-neutral-800 bg-black/40 px-2 text-sm text-neutral-600">
-                        ←
+                      <span
+                        aria-disabled="true"
+                        aria-label="No hay página anterior"
+                        className="inline-flex min-h-11 min-w-11 cursor-not-allowed items-center justify-center rounded-sm border border-border-subtle bg-surface/50 px-2.5 text-sm text-disabled-foreground"
+                      >
+                        <AppIcon icon={ChevronLeft} size="sm" />
                       </span>
                     )}
 
                     {pageItems.map((item, index) =>
                       item === "ellipsis" ? (
-                        <span key={`ellipsis-${index}`} aria-hidden="true" className="grid h-9 min-w-7 place-items-center text-neutral-500">
+                        <span
+                          key={`ellipsis-${index}`}
+                          aria-hidden="true"
+                          className="atp-mono inline-flex min-h-11 min-w-8 items-center justify-center text-sm text-subtle-foreground"
+                        >
                           …
                         </span>
                       ) : (
@@ -174,10 +420,10 @@ export default async function Home({ searchParams }: HomeProps) {
                           href={getPageHref(item, filters)}
                           aria-label={`Ir a la página ${item}`}
                           aria-current={item === currentPage ? "page" : undefined}
-                          className={`grid h-9 min-w-9 place-items-center border px-2 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${
+                          className={`atp-mono inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm border px-3 text-sm font-semibold transition-colors ${
                             item === currentPage
-                              ? "border-red-600 bg-red-600 text-white"
-                              : "border-neutral-700 bg-black/70 text-neutral-300 hover:border-red-500 hover:text-white"
+                              ? "border-primary-action bg-primary-action text-foreground"
+                              : "border-border-control bg-surface text-foreground hover:bg-surface-hover"
                           }`}
                         >
                           {item}
@@ -189,13 +435,17 @@ export default async function Home({ searchParams }: HomeProps) {
                       <Link
                         href={getPageHref(currentPage + 1, filters)}
                         aria-label="Ir a la página siguiente"
-                        className="grid h-9 min-w-9 place-items-center border border-neutral-700 bg-black/70 px-2 text-sm font-bold text-neutral-200 transition-colors hover:border-red-500 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm border border-border-control bg-surface px-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-hover"
                       >
-                        →
+                        <AppIcon icon={ChevronRight} size="sm" />
                       </Link>
                     ) : (
-                      <span aria-disabled="true" aria-label="No hay página siguiente" className="grid h-9 min-w-9 cursor-not-allowed place-items-center border border-neutral-800 bg-black/40 px-2 text-sm text-neutral-600">
-                        →
+                      <span
+                        aria-disabled="true"
+                        aria-label="No hay página siguiente"
+                        className="inline-flex min-h-11 min-w-11 cursor-not-allowed items-center justify-center rounded-sm border border-border-subtle bg-surface/50 px-2.5 text-sm text-disabled-foreground"
+                      >
+                        <AppIcon icon={ChevronRight} size="sm" />
                       </span>
                     )}
                   </nav>

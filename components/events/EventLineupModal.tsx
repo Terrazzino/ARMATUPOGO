@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { Users } from "lucide-react";
+import { AppIcon } from "@/components/shared/Icon";
 import { Modal } from "@/components/shared/Modal";
 
 export interface LineupProject {
@@ -14,22 +16,43 @@ export interface LineupProject {
 interface EventLineupModalProps {
   eventTitle: string;
   projects: LineupProject[];
+  variant?: "default" | "editorial";
 }
 
-export function EventLineupModal({ eventTitle, projects }: EventLineupModalProps) {
+export function EventLineupModal({
+  eventTitle,
+  projects,
+  variant = "default",
+}: EventLineupModalProps) {
   const [isOpen, setIsOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   return (
     <>
-      <button
-        ref={triggerRef}
-        type="button"
-        onClick={() => setIsOpen(true)}
-        className="inline-flex min-h-11 flex-1 items-center justify-center border border-neutral-600 px-2 py-2 text-xs font-bold text-white transition-colors hover:border-red-500 hover:text-red-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 sm:min-h-10"
-      >
-        Bandas de la noche
-      </button>
+      {variant === "editorial" ? (
+        <button
+          ref={triggerRef}
+          type="button"
+          onClick={() => setIsOpen(true)}
+          className="inline-flex min-h-9 w-fit items-center gap-1.5 rounded-xs text-xs font-medium text-muted-foreground transition-colors hover:text-signal-red"
+        >
+          <AppIcon icon={Users} size="sm" />
+          <span>
+            {projects.length > 0
+              ? `Bandas (${projects.length})`
+              : "Bandas de la noche"}
+          </span>
+        </button>
+      ) : (
+        <button
+          ref={triggerRef}
+          type="button"
+          onClick={() => setIsOpen(true)}
+          className="inline-flex min-h-11 flex-1 items-center justify-center border border-neutral-600 px-2 py-2 text-xs font-bold text-white transition-colors hover:border-red-500 hover:text-red-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 sm:min-h-10"
+        >
+          Bandas de la noche
+        </button>
+      )}
 
       <Modal
         open={isOpen}

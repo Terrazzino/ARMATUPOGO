@@ -80,6 +80,25 @@ export function formatDayMonthBadge(dateInput: Date | string): {
   };
 }
 
+/**
+ * Formatea una fecha compacta editorial en español argentino:
+ * ej. "DOM, 06 DE DIC".
+ */
+export function formatEditorialDateShortEsAr(dateInput: Date | string): string {
+  const date = toValidDate(dateInput);
+  if (!date) return "";
+  const weekday = date
+    .toLocaleDateString("es-AR", { weekday: "short" })
+    .replace(".", "")
+    .toUpperCase();
+  const day = date.toLocaleDateString("es-AR", { day: "2-digit" });
+  const month = date
+    .toLocaleDateString("es-AR", { month: "short" })
+    .replace(".", "")
+    .toUpperCase();
+  return `${weekday}, ${day} DE ${month}`;
+}
+
 /** Formatea un monto en pesos argentinos reutilizando formatArs ("$50.000"). */
 export function formatCurrencyArs(
   value: number | string | { toString(): string } | null | undefined
