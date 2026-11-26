@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import {
-  Barlow_Condensed,
   Bebas_Neue,
   Geist,
   Geist_Mono,
@@ -23,12 +22,6 @@ const bebasNeue = Bebas_Neue({
   weight: "400",
 });
 
-const barlowCondensed = Barlow_Condensed({
-  variable: "--font-barlow-condensed",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
 export const metadata: Metadata = {
   title: "Arma tu pogo | Música independiente",
   description:
@@ -43,7 +36,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${geistSans.variable} ${geistMono.variable} ${bebasNeue.variable} ${barlowCondensed.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${bebasNeue.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
