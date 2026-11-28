@@ -1,5 +1,9 @@
+import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight, MapPin } from "lucide-react";
 import { DeferredEditProjectModal } from "@/components/projects/DeferredEditProjectModal";
+import { AppIcon } from "@/components/shared/Icon";
+import { formatCurrencyArs } from "@/lib/formatters";
 
 interface ProjectCardProject {
   id: string;
@@ -24,12 +28,60 @@ interface ProjectCardProject {
 type ProjectCardProps =
   | {
       project: ProjectCardProject;
-      variant?: "public";
+      variant?: "public" | "editorial";
+      prioritizeImage?: boolean;
     }
   | {
       project: ProjectCardProject & { estaActivo: boolean };
       variant: "dashboard";
     };
+
+export function EditorialProjectVisual({
+  imagenUrl,
+  nombre,
+  prioritizeImage = false,
+}: {
+  imagenUrl?: string | null;
+  nombre: string;
+  prioritizeImage?: boolean;
+}) {
+  if (imagenUrl) {
+    return (
+      <div className="flex h-full w-full items-center justify-center bg-[#0E0E0D] p-2">
+        {/* Las imágenes de proyectos pueden provenir de hosts externos no configurables. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={imagenUrl}
+          alt={`Imagen de ${nombre}`}
+          loading={prioritizeImage ? "eager" : "lazy"}
+          fetchPriority={prioritizeImage ? "high" : "auto"}
+          decoding={prioritizeImage ? "sync" : "async"}
+          className="max-h-full max-w-full object-contain transition-transform duration-200 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      aria-hidden="true"
+      className="relative h-full w-full overflow-hidden bg-[#0E0E0D]"
+    >
+      <Image
+        src="/branding/editorial/project-placeholder.webp"
+        alt=""
+        fill
+        sizes="(max-width: 639px) 32vw, (max-width: 1023px) 50vw, 25vw"
+        className="object-cover transition-transform duration-200 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+      />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-center bg-gradient-to-t from-[#0D0D0C]/90 via-[#0D0D0C]/55 to-transparent px-2 pt-7 pb-2 sm:pt-10 sm:pb-2.5">
+        <span className="atp-mono text-[0.6rem] font-medium tracking-[0.12em] text-foreground/80 uppercase sm:text-[0.6875rem]">
+          Sin imagen
+        </span>
+      </div>
+    </div>
+  );
+}
 
 export function ProjectCard(props: ProjectCardProps) {
   if (props.variant === "dashboard") {
@@ -122,74 +174,87 @@ export function ProjectCard(props: ProjectCardProps) {
     );
   }
 
-  const { project } = props;
-  const genre = project.genero.trim() || "Género no especificado";
-  const city = project.ciudad?.trim() || "Ciudad no especificada";
-  const description = project.descripcion?.trim() || "Sin descripción";
-  const cacheAmount = project.cacheAproximado == null
-    ? null
-    : Number(project.cacheAproximado.toString());
-  const hasCache = cacheAmount !== null && Number.isFinite(cacheAmount) && cacheAmount > 0;
+  const { project, prioritizeImage = false } = props;
+  const genre = project.genero.trim();
+  const city = project.ciudad?.trim() || "";
+  const description = project.descripcion?.trim() || "";
+  const formattedCache = formatCurrencyArs(project.cacheAproximado);
+  const cacheNumeric =
+    project.cacheAproximado == null ? null : Number(project.cacheAproximado.toString());
+  const hasCache = Boolean(formattedCache && cacheNumeric !== null && cacheNumeric > 0);
 
   return (
-    <article className="atp-card grid h-full min-h-[12.5rem] min-w-0 grid-cols-[38%_minmax(0,1fr)] overflow-hidden">
-      <div className="h-full border-r border-neutral-800 bg-neutral-950">
-        <div className="aspect-square w-full">
-          {project.imagenUrl ? (
-            // Las imágenes de proyectos pueden provenir de hosts externos no configurables.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={project.imagenUrl}
-              alt={`Imagen de ${project.nombre}`}
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-contain"
-            />
-          ) : (
-            <div className="grid h-full w-full place-items-center bg-neutral-900 px-2 text-center">
-              <span className="text-[0.6rem] font-semibold uppercase leading-tight tracking-[0.1em] text-neutral-600 sm:text-xs">
-                Sin imagen del proyecto
-              </span>
-            </div>
+    <article className="group grid min-w-0 grid-cols-[32%_minmax(0,1fr)] gap-3.5 border-b border-border-subtle/70 pb-4 sm:flex sm:h-full sm:flex-col sm:gap-0">
+      <Link
+        href={`/projects/${project.id}`}
+        aria-label={`Ver perfil de ${project.nombre}`}
+        className="relative block aspect-square w-full self-start overflow-hidden rounded-xs border border-border-subtle/80 bg-[#0E0E0D] transition-colors group-hover:border-border-control"
+      >
+        <EditorialProjectVisual
+          imagenUrl={project.imagenUrl}
+          nombre={project.nombre}
+          prioritizeImage={prioritizeImage}
+        />
+      </Link>
+
+      <div className="flex min-w-0 flex-1 flex-col sm:pt-3.5">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+          {genre && (
+            <p className="atp-mono truncate text-[0.7rem] font-semibold tracking-[0.07em] text-signal-red uppercase sm:text-xs">
+              {genre}
+            </p>
+          )}
+          {genre && city && (
+            <span aria-hidden="true" className="text-border-control">
+              ·
+            </span>
+          )}
+          {city && (
+            <p className="inline-flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
+              <AppIcon icon={MapPin} size="sm" className="h-3.5 w-3.5 text-subtle-foreground" />
+              <span className="truncate">{city}</span>
+            </p>
           )}
         </div>
-      </div>
 
-      <div className="flex min-w-0 flex-col p-3">
-        <div className="min-w-0">
-          <h2 className="atp-heading line-clamp-2 min-h-[2.65rem] text-[1.35rem] sm:text-[1.45rem]" title={project.nombre}>
-            {project.nombre}
-          </h2>
-          <dl className="mt-1 space-y-0.5 text-xs leading-tight sm:text-sm">
-            <div className="flex min-w-0 gap-1.5">
-              <dt className="shrink-0 text-neutral-500">Género:</dt>
-              <dd className={`truncate ${project.genero.trim() ? "text-neutral-300" : "text-neutral-500"}`} title={genre}>{genre}</dd>
-            </div>
-            <div className="flex min-w-0 gap-1.5">
-              <dt className="shrink-0 text-neutral-500">Ciudad:</dt>
-              <dd className={`truncate ${project.ciudad?.trim() ? "text-neutral-300" : "text-neutral-500"}`} title={city}>{city}</dd>
-            </div>
-          </dl>
-        </div>
-
-        <p
-          className={`mt-2 line-clamp-2 min-h-[2.25rem] text-sm leading-snug ${project.descripcion?.trim() ? "text-neutral-300" : "text-neutral-500"}`}
-          title={description}
+        <h2
+          className="mt-1 line-clamp-2 font-display text-[1.55rem] leading-[0.95] tracking-[0.02em] text-foreground uppercase sm:mt-1.5 sm:text-[2.1rem]"
+          title={project.nombre}
         >
-          {description}
-        </p>
-
-        <p className="mt-2 text-xs font-semibold text-neutral-300">
-          <span className="text-neutral-500">Caché:</span>{" "}
-          {hasCache ? `$${cacheAmount.toLocaleString("es-AR")}` : <span className="text-neutral-500">Sin definir</span>}
-        </p>
-
-        <div className="mt-auto flex justify-end border-t border-neutral-800 pt-2">
           <Link
             href={`/projects/${project.id}`}
-            className="atp-button atp-button-secondary min-h-9 px-3 text-xs"
+            className="transition-colors hover:text-signal-red"
           >
-            Ver perfil
+            {project.nombre}
+          </Link>
+        </h2>
+
+        {description && (
+          <p className="mt-1.5 line-clamp-2 text-xs leading-snug text-muted-foreground sm:mt-2 sm:text-sm">
+            {description}
+          </p>
+        )}
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-2 sm:mt-auto sm:pt-4">
+          <div className="min-w-0">
+            {hasCache ? (
+              <p className="atp-mono text-xs font-semibold text-foreground sm:text-sm">
+                <span className="font-sans text-[0.6875rem] font-medium tracking-[0.04em] text-subtle-foreground uppercase">
+                  Caché ref.{" "}
+                </span>
+                {formattedCache}
+              </p>
+            ) : (
+              <p className="text-xs text-subtle-foreground">Caché a convenir</p>
+            )}
+          </div>
+
+          <Link
+            href={`/projects/${project.id}`}
+            className="atp-button atp-button-secondary min-h-10 px-3 text-xs font-semibold sm:px-3.5 sm:text-sm"
+          >
+            <span>Ver perfil</span>
+            <AppIcon icon={ArrowRight} size="sm" />
           </Link>
         </div>
       </div>
