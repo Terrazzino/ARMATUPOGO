@@ -115,7 +115,7 @@ function getEditorialPriceChip(entradas?: TicketPriceSource[]) {
   };
 }
 
-function EditorialFlyerVisual({
+export function EditorialFlyerVisual({
   bannerUrl,
   titulo,
   editorialDate,

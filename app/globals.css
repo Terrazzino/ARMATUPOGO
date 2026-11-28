@@ -531,50 +531,6 @@ body {
   mask-image: linear-gradient(0deg, #000 0%, #000 60%, transparent 100%);
 }
 
-.home-events-board {
-  position: relative;
-  overflow: hidden;
-  scroll-margin-top: 4rem;
-  background-color: #111;
-}
-
-.home-events-board::before {
-  position: absolute;
-  inset: -8px;
-  background-image:
-    linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)),
-    url("/branding/armatu-pogo-black-amp-mesh.optimized.webp");
-  background-position: center, center top;
-  background-repeat: no-repeat, repeat;
-  background-size: 100% 100%, auto;
-  filter: blur(4px);
-  content: "";
-  pointer-events: none;
-}
-
-.home-events-board > * {
-  position: relative;
-}
-
-.event-card-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
-}
-
-@media (min-width: 40rem) {
-  .event-card-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 64rem) {
-  .event-card-grid {
-    grid-template-columns: repeat(3, minmax(0, 16.875rem));
-    justify-content: center;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   html:has(.home-typography),
   html:has(.atp-page) {
