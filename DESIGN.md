@@ -34,11 +34,18 @@ colors:
   info-bg: "#0C2233"
   info-border: "#1D4E73"
 typography:
+  editorial-display:
+    fontFamily: "var(--font-editorial-display), var(--font-bebas-neue), Impact, sans-serif"
+    fontSize: "clamp(3.15rem, 7.6vw, 6.6rem)"
+    fontWeight: 800
+    fontStyle: "italic"
+    lineHeight: 0.88
+    letterSpacing: "-0.015em"
   display:
     fontFamily: "var(--font-bebas-neue), Impact, sans-serif"
-    fontSize: "clamp(3rem, 6.2vw, 5.25rem)"
+    fontSize: "clamp(2.25rem, 4.5vw, 3.5rem)"
     fontWeight: 400
-    lineHeight: 0.92
+    lineHeight: 0.94
     letterSpacing: "0.02em"
   headline:
     fontFamily: "var(--font-bebas-neue), Impact, sans-serif"
@@ -229,18 +236,16 @@ Una paleta sobria de carbón mate cálido y papel hueso que absorbe el protagoni
 
 ## Typography
 
-**Display Font:** `Bebas Neue` (`--font-bebas-neue` en `app/layout.tsx`, fallback: `Impact, sans-serif`)  
-**Body & UI Font:** `Geist` (`--font-geist-sans` en `app/layout.tsx`, fallback: `system-ui, sans-serif`)  
-**Numeric / Mono Font:** `Geist Mono` (`--font-geist-mono` en `app/layout.tsx`, fallback: `ui-monospace, monospace`)  
-**Retiro progresivo:** `Barlow Condensed` (`--font-barlow-condensed`) queda deprecada como fuente de cuerpo y UI; se retirará progresivamente de `.atp-page`, `.home-typography` y `app/layout.tsx` durante la implementación. En `@theme inline` (`app/globals.css`), `--font-body` pasará a apuntar a `var(--font-geist-sans)`.
+**Editorial Impact Font:** `Barlow Condensed ExtraBold Italic` (`--font-editorial-display` en `app/layout.tsx`, peso `800`, estilo `italic`, fallback: `var(--font-bebas-neue), Impact, sans-serif`) — **uso exclusivo** para titulares de impacto editorial (`Hero H1`, resaltado `POGO?`, banda `PRÓXIMAS FECHAS` y cierre editorial del Footer `LA ESCENA ESTÁ VIVA. / HACÉ QUE SUENE.`). Prohibido utilizar `Barlow Condensed` como fuente de cuerpo, formularios, tablas o interfaz operativa.  
+**Secondary Display & Wordmark Font:** `Bebas Neue` (`--font-bebas-neue` en `app/layout.tsx`, fallback: `Impact, sans-serif`) — wordmark `ARMA TU POGO`, títulos de tarjetas de eventos/proyectos y encabezados de pantallas internas.  
+**Body & UI Font:** `Geist` (`--font-geist-sans` en `app/layout.tsx`, fallback: `system-ui, sans-serif`) — navegación, cuerpo, botones, formularios, modales y tablas.  
+**Numeric / Mono Font:** `Geist Mono` (`--font-geist-mono` en `app/layout.tsx`, fallback: `ui-monospace, monospace`) — precios, cachés, cupos, fechas y horarios 24h (`tabular-nums`).
 
-**Character:** contraste nítido entre la energía vertical de afiche de `Bebas Neue` y la precisión contemporánea, abierta y legible de `Geist`. `Geist Mono` aporta lectura instantánea de montos, horarios y cupos en el registro técnico.
+**Character:** contraste nítido entre el impacto grueso e inclinado natural de `Barlow Condensed 800 Italic` en los hitos editoriales, la energía vertical de afiche de `Bebas Neue` en títulos y wordmark, y la precisión legible de `Geist` / `Geist Mono` en interfaz y datos.
 
-### Reproducción del carácter tipográfico del mockup sin nuevas dependencias
-En el mockup aprobado, los titulares de impacto (`¿CUÁL ES TU PRÓXIMO POGO?`, `PRÓXIMAS FECHAS`) muestran un gesto inclinado y compacto. Se reproduce **sin instalar fuentes adicionales** usando `Bebas Neue` con:
-- `line-height: 0.92` y `letter-spacing: 0.02em` en mayúsculas.
-- Inclinación óptica **suave y contenida** (máximo `skewX(-4deg)` a `-5deg` únicamente en el bloque titular hero y en la cinta de papel editorial), siempre acompañada de **padding horizontal compensatorio** (`padding-inline: 0.15em`) y `overflow: visible` en el contenedor de texto para **no deformar ni recortar caracteres** (especialmente `¿`, `?`, `P`, `S` y acentos). Prohibido aplicar inclinación en títulos de tarjetas, tablas o dashboards.
-- En la palabra destacada del hero (`POGO?`), `Bebas Neue` en `ink-dark` (`#0D0D0C`) sobre recorte `brand-red` (`#ED1C24`) con aire suficiente para que la signos de interrogación nunca toquen el borde.
+### Carácter tipográfico editorial (consolidado en Fase 4A)
+- Los titulares de impacto editorial (`¿CUÁL ES TU PRÓXIMO POGO?`, `PRÓXIMAS FECHAS`, `LA ESCENA ESTÁ VIVA. / HACÉ QUE SUENE.`) usan directamente `Barlow Condensed` peso `800` `italic` (`.font-editorial-display`), eliminando inclinaciones artificiales (`transform: skewX(...)`) y garantizando trazos gruesos, compactos y sin recorte de caracteres (`overflow: visible` + aire lateral en cursiva).
+- En los destacados sobre papel rojo (`POGO?`, `HACÉ QUE SUENE.`), se usa `ink-dark` (`#0D0D0C`) sobre `public/branding/editorial/paper-red.webp`; en `PRÓXIMAS FECHAS`, `ink-dark` sobre `public/branding/editorial/paper-cream.webp` con subrayado `brand-red`.
 
 ### Hierarchy
 - **Display** (`Bebas Neue`, 400, `clamp(3rem, 6.2vw, 5.25rem)`, `line-height: 0.92`, uppercase): exclusivo del `h1` hero en Home.
@@ -261,9 +266,10 @@ En el mockup aprobado, los titulares de impacto (`¿CUÁL ES TU PRÓXIMO POGO?`,
 
 ## Layout
 
-### Contenedor maestro y corrección del bug actual
-- **Ancho máximo unificado:** `max-width: 80rem` (`1280px`) con `width: 100%`, `padding-inline: clamp(1rem, 3vw, 2rem)` y `margin-inline: auto`.
-- **Regla de implementación crítica:** definir `max-width` y `width: 100%` en una única clase de contenedor (nunca combinar `width: min(...)` en `@layer components` con `w-full` en utilities). `Navbar`, `Footer`, páginas públicas, páginas de detalle y ambos dashboards comparten exactamente el mismo eje vertical izquierdo y derecho.
+### Contenedores maestros (público editorial vs. operativo)
+- **Contenedor editorial público (`.atp-editorial-container`):** `max-width: 88rem` (`1408px`) con `width: 100%`, `padding-inline: clamp(1rem, 2.75vw, 2.25rem)` y `margin-inline: auto`. Alinea en un mismo eje el `Navbar` público, el Hero, el buscador, los 4 pilares, la cartelera `Próximas fechas` y el `Footer` editorial de la Home.
+- **Contenedor operativo (`.atp-container`):** `max-width: 80rem` (`1280px`) con `width: 100%`, `padding-inline: clamp(1rem, 3vw, 2rem)` y `margin-inline: auto`. Usado en dashboards, páginas de detalle, formularios, `Navbar` de dashboard y `Footer` compacto operativo.
+- **Regla de implementación crítica:** definir `max-width` y `width: 100%` en una única clase de contenedor (nunca combinar `width: min(...)` en `@layer components` con `w-full` en utilities).
 
 ### Escala de espaciado (múltiplos de 4px)
 - Micro (icono-texto, label-input): `4px`–`8px` (`spacing.1`–`spacing.2`).
@@ -273,11 +279,12 @@ En el mockup aprobado, los titulares de impacto (`¿CUÁL ES TU PRÓXIMO POGO?`,
 
 ### Comportamiento de grillas según volumen real de datos (0, 1, 2 o 3+ eventos)
 - **Prohibido centrar grillas incompletas con columnas fijas angostas** (se elimina `repeat(3, minmax(0, 16.875rem))` + `justify-content: center`).
-- **Home — Cartelera editorial (`EventCard` variante horizontal):**
-  - `0 eventos`: estado vacío editorial a ancho controlado (`max-width: 34rem`) con copy claro y acción de recuperación (limpiar filtros o volver).
-  - `1 evento`: tarjeta horizontal destacada (`max-width: 44rem`, alineada al eje izquierdo del contenedor, equilibrada sin vacío desproporcionado).
-  - `2 eventos`: `grid-template-columns: repeat(2, minmax(0, 1fr))` en `lg+`.
-  - `3+ eventos`: `grid-template-columns: repeat(3, minmax(0, 1fr))` en `xl+`, `repeat(2, minmax(0, 1fr))` en `md–lg`, `1fr` en mobile (`<768px`), siempre alineada al inicio (`justify-content: start`).
+- **Home — Muro editorial de afiches (`EventCard` variantes `editorial-featured` y `editorial-poster`):**
+  - `0 eventos`: estado vacío editorial (`EmptyState` con `calendario-256.webp`) a ancho controlado (`max-width: 34rem`) con copy claro y acción de recuperación.
+  - `1 evento` (`variant="editorial-featured"`): tarjeta destacada compacta (`max-width: 40rem` / `640px`, alineada al eje izquierdo) con flyer `4:5` de `13rem` (`208px`) a la izquierda y ficha compacta a la derecha sin espacios verticales muertos.
+  - `2 eventos` (`variant="editorial-poster"`): muro vertical de 2 columnas (`max-width: 48rem`) en `sm+`.
+  - `3 eventos` (`variant="editorial-poster"`): muro vertical de 3 columnas (`max-width: 74rem`) en `lg+`.
+  - `4+ eventos` (`variant="editorial-poster"`): muro vertical fluido de `1` (`<640px`), `2` (`sm`), `3` (`lg`) y `4` (`xl`) columnas, siempre alineado al inicio.
 - **`/events` — Cartelera completa y vista músico (`EventCard` / `MusicianEventCard` variante vertical `4:5`):**
   - Grilla fluida alineada a la izquierda: `1` columna en mobile (`<640px`), `2` columnas en `sm–md`, `3` columnas en `lg` y hasta `4` columnas en `xl` (`1280px+`) usando `minmax(0, 1fr)` (sin encoger cards a `270px`).
 - **Directorio de proyectos (`/projects`):** `1` columna en mobile (`390px`), `2` columnas en tablet (`768px`), `3` columnas en desktop (`1280px+`), con altura uniforme y columna de imagen a altura completa (`h-full`) para eliminar la franja negra vacía.
@@ -285,10 +292,11 @@ En el mockup aprobado, los titulares de impacto (`¿CUÁL ES TU PRÓXIMO POGO?`,
 - **Dashboards (`/dashboard/musician`, `/dashboard/organizer`):** ancho completo dentro del contenedor `80rem`, separación por divisores `1px` y tablas responsivas sin scroll horizontal forzado.
 
 ### Breakpoints normativos
-- **Mobile:** `390px` (base `<640px`, 1 columna, objetivos táctiles `min-height: 44px`, navegación compacta accesible).
+- **Mobile estrecho (`320px`–`379px`):** 1 columna en pilares debajo de `350px` (2 columnas desde `350px`), `Registrarse` reubicado dentro del menú móvil para garantizar `0px` de overflow, encabezado `Próximas fechas` con `Ver todas →` en la misma fila desde `360px` (o apilado compacto en `320px`).
+- **Mobile estándar (`390px`–`430px`):** pilares en grilla compacta de 2 columnas sin tarjetas, encabezado `Próximas fechas` + `Ver todas →` alineados en una sola fila con objetivos táctiles `min-height: 44px`.
 - **Tablet:** `768px` (`md`, grillas de 2 columnas, barra de búsqueda en fila).
 - **Desktop estándar:** `1024px`–`1280px` (`lg`–`xl`, grillas de 2–3 columnas, tablas en columnas reales).
-- **Desktop amplio:** `1440px` (contenedor centrado `1280px` con márgenes simétricos limpios de `80px`).
+- **Desktop amplio:** `1440px` (contenedor editorial público `88rem` / operativo `80rem`).
 
 ---
 
@@ -302,7 +310,7 @@ El sistema es **plano por defecto con estratificación tonal y líneas finas (`1
 - **Modal / Drawer (`0 24px 64px rgba(0, 0, 0, 0.72)`):** exclusivamente en diálogos modales y paneles laterales sobre backdrop `rgba(13, 13, 12, 0.78)` (sin `backdrop-filter: blur()` pesado en superficies grandes).
 
 ### Tratamiento de texturas, papel rasgado y movimiento
-- **Texturas editoriales:** grano sutil de imprenta/papel o borde rasgado en SVG liviano **reservado únicamente** al marco del Hero de Home y a la banda de título de sección editorial (`PRÓXIMAS FECHAS`). **Prohibido** aplicar `filter: blur()` sobre texturas de fondo (se elimina `.home-events-board::before` y la cadena de 7 filtros de `.home-hero-mark`). **Cero texturas** en `/dashboard/*`, `/auth/*`, tablas, formularios y modales.
+- **Recursos editoriales aprobados (`public/branding/editorial/`):** activos propios optimizados a WebP con transparencia preservada y márgenes recortados (`paper-red.webp` para destacados `POGO?` y `HACÉ QUE SUENE.`, `paper-cream.webp` para la banda `PRÓXIMAS FECHAS`, `editorial-grain.webp` para la superficie carbón `.home-editorial-surface` y `editorial-edge.webp` para bordes periféricos rasgados en `xl+` con máscaras de fundido suave). Reemplazan cualquier recorte geométrico/SVG artificial. **Prohibido** aplicar `filter: blur()` sobre texturas de fondo. **Cero texturas** en `/dashboard/*`, `/auth/*`, tablas, formularios y modales.
 - **Movimiento:** transiciones breves y secas (`150ms–180ms cubic-bezier(0.2, 0, 0, 1)`) solo en propiedades compuestas (`color`, `background-color`, `border-color`, `opacity`, `transform`). Toda animación respeta `@media (prefers-reduced-motion: reduce)` preservando cambios de estado sin desplazamiento.
 
 ### Named Rules
@@ -325,15 +333,17 @@ Geometría **firme, arquitectónica y de afiche impreso**, alejada de las cápsu
 
 ### Navbar y Footer
 - **Carácter:** franja sólida y sobria que orienta sin competir con el contenido.
-- **Navbar:** `min-height: 64px`, fondo `canvas` (`#0D0D0C`) con borde inferior `1px solid border-subtle`, contenido alineado al contenedor `80rem`.
-  - Izquierda: logo original (`arma-tu-pogo-logo.optimized.webp`, 36–40px) + divisor vertical `1px` + wordmark `ARMA TU POGO` en `Bebas Neue` (`1.5rem`, área táctil mínima `44×44px`).
-  - Centro (público): enlaces explícitos en `Geist` `14px` medium: **Cartelera** (`/events`), **Bandas y proyectos** (`/projects`) y **¿Cómo funciona?** (ancla `/#como-funciona` hacia el bloque informativo de la Home). Estado activo marcado con tinta `foreground` y subrayado inferior `2px solid brand-red`.
+- **Navbar:** `min-height: 68px–76px`, fondo `canvas` (`#0D0D0C`) **100% sólido y opaco al scrollear** con borde inferior `1px solid border-subtle`, alineado a `.atp-editorial-container` (`88rem`) en vista pública y `.atp-container` (`80rem`) en dashboard.
+  - Izquierda: logo original (`arma-tu-pogo-logo.optimized.webp`, 40–48px) + divisor vertical `1px` + wordmark `ARMA TU POGO` en `Bebas Neue` (`1.55rem`–`1.95rem`, área táctil mínima `44×44px`).
+  - Centro (público, `lg+`): enlaces principales en `Geist` `15px`: **Cartelera** (`/events`) y **Bandas y proyectos** (`/projects`). Estado activo marcado con tinta `foreground` semibold y subrayado inferior `2px solid brand-red`. Se omite *¿Cómo funciona?* de la navegación (los 4 pilares `#como-funciona` viven directamente visibles dentro de la composición del Hero).
   - Derecha (no logueado): `Ingresar` (`button-ghost` en tinta `foreground`) + `Registrarse` (`button-primary`).
   - Derecha (logueado en vista pública): `NotificationBell` + `Mi Panel` (`button-primary`) + `Cerrar sesión` (`button-ghost`, **nunca rojo primario**).
   - Derecha (logueado en dashboard): `NotificationBell` + navegación por rol (`Buscar Fechas` o `Buscar Bandas`, `Mi Perfil`) + `Cerrar sesión` (`button-ghost`).
-  - Mobile (`390px`): menú desplegable accesible o barra limpia que mantenga accesibles **Cartelera**, **Bandas y proyectos** y **¿Cómo funciona?**.
-- **Franja de 4 pilares en Home (`#como-funciona`):** debajo de la barra de búsqueda del Hero, franja horizontal compacta dividida únicamente por filetes verticales `1px solid border-subtle` (**sin tarjetas individuales**), con los cuatro pilares del mockup (*Encontrá recitales*, *Conectá con bandas*, *Organizá eventos*, *Construí reputación*) e íconos lineales de `lucide-react`.
-- **Footer:** fondo `canvas` con borde superior `1px solid border-subtle`, 3 columnas alineadas al contenedor `80rem`: identidad + enlaces reales (**Cartelera de recitales** `/events`, **Bandas y proyectos** `/projects`, **Ingresar / Registrarse**) + descripción sobria de la escena musical independiente de Rosario y Gran Rosario (copyright en `subtle-foreground`, **6.51:1**).
+  - Mobile y tablet (`<1024px`): botón `Registrarse` (no logueado) + menú desplegable accesible (`Escape`, sin duplicar `Registrarse`) con **Cartelera**, **Bandas y proyectos** y acceso a sesión/panel.
+- **Franja de 4 pilares en Home (`#como-funciona`):** integrada debajo de la barra de búsqueda dentro de la misma composición del Hero, sin bordes horizontales que fragmenten la página, dividida únicamente por filetes verticales `1px solid border-subtle` (**sin tarjetas individuales**), con los cuatro pilares (*Encontrá recitales*, *Conectá con bandas*, *Organizá eventos*, *Construí reputación*) e íconos lineales de `lucide-react` (`30px`).
+- **Footer (dos variantes):**
+  - **Editorial integrado (`variant="editorial"` en Home):** un único `<footer>` sobre `.home-editorial-surface` (`88rem`) con `editorial-edge.webp` periférico (`xl+`). Columna izquierda: kicker regional, titular `LA ESCENA ESTÁ VIVA.` / `HACÉ QUE SUENE.` (`Barlow Condensed 800 Italic` + `paper-red.webp`), descripción breve y CTA `Sumate al pogo →` (`/auth/register`, adaptado a `Ir a mi panel →` si hay sesión). Columna derecha centrada verticalmente: `Explorar` (`Cartelera`, `Bandas y proyectos`) y `Cuenta` (`Ingresar`, `Registrarse` sin sesión). Franja inferior compacta con logo, wordmark `ARMA TU POGO`, `Rosario, Argentina` y copyright en `subtle-foreground` (**6.51:1**).
+  - **Compacto operativo (`variant="compact"`, por defecto en dashboards y superficies operativas):** 3 columnas alineadas a `.atp-container` (`80rem`), sin bloque promocional ni enlace *¿Cómo funciona?*.
 
 ### Botones y Enlaces
 - **Carácter:** directos, firmes y con jerarquía inequívoca (máximo 1 botón primario por bloque o modal).
@@ -356,10 +366,11 @@ Geometría **firme, arquitectónica y de afiche impreso**, alejada de las cápsu
 - **Copy y feedback:** placeholders reales de **Rosario y Gran Rosario** (ej. `"Ej: Noche de Rock en Pichincha"`, `"Ej: Floyd / Centro Cultural Güemes"`, `"Rosario"`). Prohibido `window.alert()`; todo aviso se muestra con banner inline (`role="status"` / `role="alert"`). Al crear evento, indicar sin jerga técnica que el flyer se carga desde `Editar evento` una vez publicada la fecha.
 
 ### Tarjetas de Eventos y Proyectos Musicales
-- **Arquitectura compartida de `EventCard` (dos variantes, una sola fuente de verdad):**
-  - Ambas variantes comparten tokens, tipografía (`Geist Mono` 24h en `signal-red` para fecha/hora, `Bebas Neue` para título, `Geist` para sala/dirección/ciudad), chip informativo de entrada en papel claro (`#F4EFE6` / `#0D0D0C`, `<span>` no clickeable, **jamás `<button disabled>`**) y conservación íntegra del flyer original sin recortar datos clave.
-  - **Variante horizontal editorial (Home):** inspirada directamente en el mockup aprobado: flyer `4:5` a la izquierda y metadatos + chip de precio + botón `→` (y acceso a line-up) a la derecha sobre `surface` (`#171716`, `border-subtle`, `rounded.md`). En mobile estrecho (`<420px`) puede apilarse en vertical preservando jerarquía.
-  - **Variante vertical `4:5` (`/events` — pública y vista músico `MusicianEventCard`):** flyer `4:5` arriba y bloque de metadatos abajo para escanear mayor cantidad de fechas. En vista músico incorpora badge de estado de oportunidad, caché ofrecido en `Geist Mono`, cupos (`1/3 bandas confirmadas`) y CTA `Postular mi banda`.
+- **Arquitectura compartida de `EventCard` (una sola fuente de verdad de datos, lógica y tokens):**
+  - Todas las variantes editoriales comparten tipografía (`Geist Mono` 24h en `signal-red` para fecha/hora, `Bebas Neue` para título, `Geist` para sala/dirección/ciudad), chip informativo de entrada en papel claro (`#F4EFE6` / `#0D0D0C`, `<span>` no clickeable, **jamás `<button disabled>`**), acceso visible al modal de bandas (`Ver bandas (N)`), acción real `Ver recital →` hacia `/events/[id]`, conservación íntegra del flyer original (`max-h-full max-w-full object-contain` sobre `#0F0F0E` para verticales y horizontales sin recorte ni deformación) y placeholder editorial de marca (`calendario-256.webp` + fecha + *Flyer próximamente*) cuando falta imagen.
+  - **Variante destacada de evento único (`editorial-featured`, Home con 1 evento):** tarjeta equilibrada (`max-width: 40rem`) con flyer `4:5` de `13rem` (`208px`) a la izquierda y ficha compacta de flujo natural a la derecha, sin vacíos artificiales.
+  - **Variante muro de afiches (`editorial-poster`, Home con 2+ eventos):** afiche `4:5` protagonista arriba con mínima decoración de contenedores e información compacta, chip de precio y CTA `Ver recital →` debajo.
+  - **Variante vertical `4:5` (`/events` — pública y vista músico `MusicianEventCard`):** flyer `4:5` arriba y bloque de metadatos abajo; en vista músico incorpora estado de convocatoria, caché ofrecido en `Geist Mono`, cupos y CTA `Postular mi banda`.
 - **Tarjeta de Proyecto Musical (`ProjectCard`):**
   - Misma superficie (`surface`, `1px solid border-subtle`, `rounded.md`).
   - La columna de imagen cubre el **100% de la altura de la tarjeta** (`h-full`, eliminando la franja negra vacía) con placeholder editorial legible (`subtle-foreground` ≥6:1).
@@ -414,7 +425,7 @@ Geometría **firme, arquitectónica y de afiche impreso**, alejada de las cápsu
 
 ### Fotografía e Ilustraciones
 - **Logo original (`public/branding/arma-tu-pogo-logo.png` / `.optimized.webp`):** intocable en proporciones, colores y trazo. Nunca distorsionarlo ni aplicarlo como marca de agua borrosa.
-- **Fotografía del Hero de Home:** priorizar fotografía real de la escena musical local con autorización de uso (el activo definitivo será provisto posteriormente). **Prohibido** descargar imágenes sin licencia o recortar el mockup de referencia para usarlo como fondo. Hasta contar con el activo final, resolver el fondo del Hero mediante composición editorial tipográfica limpia sobre `canvas` (`#0D0D0C`).
+- **Fotografía del Hero de Home (`public/branding/home-hero.optimized.webp`):** fotografía atmosférica provisional aprobada (`1672×941`, WebP de alta calidad) con guitarrista y luces rojas a la derecha y transición oscura a la izquierda; estructurada con `alt=""` y `aria-hidden="true"` (sin presentarla como fotografía documental de un recital real) y **fácilmente reemplazable** por una futura fotografía real autorizada de la escena local sustituyendo únicamente ese archivo. **Prohibido** descargar imágenes sin licencia o recortar el mockup de referencia.
 - **Flyers de eventos cargados por usuarios:** respetar relación `4:5` sin recortar información clave (`object-contain` sobre fondo oscuro limpio sin pillarboxes grises disonantes).
 - **Ilustraciones serigráficas (`public/branding/*-256.webp`):** reservadas para empty states, hitos de confirmación y reputación.
 

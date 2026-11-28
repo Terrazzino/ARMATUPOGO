@@ -15,6 +15,7 @@ import { Navbar } from "@/components/shared/Navbar";
 import { Footer } from "@/components/shared/Footer";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { AppIcon } from "@/components/shared/Icon";
+import { getAuthenticatedUserForRender as getCurrentUser } from "@/lib/auth-render";
 import { getPaginatedPublicEvents } from "@/app/actions/events";
 import { EventCard } from "@/components/events/EventCard";
 
@@ -86,16 +87,21 @@ function getPageHref(page: number, filters: { search?: string; city?: string }) 
 
 function getEventGridClass(count: number) {
   if (count === 1) {
-    return "grid grid-cols-1 max-w-[35rem]";
+    return "grid grid-cols-1 max-w-[40rem]";
   }
   if (count === 2) {
-    return "grid grid-cols-1 gap-5 md:grid-cols-2 max-w-[66rem]";
+    return "grid grid-cols-1 gap-7 sm:grid-cols-2 max-w-[48rem]";
   }
-  return "grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3";
+  if (count === 3) {
+    return "grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3 max-w-[74rem]";
+  }
+  return "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
 }
 
 export default async function Home({ searchParams }: HomeProps) {
-  const params = await searchParams;
+  const [params, user] = await Promise.all([searchParams, getCurrentUser()]);
+  const dashboardHref =
+    user?.rol === "MUSICO" ? "/dashboard/musician" : "/dashboard/organizer";
   const filters = {
     search: firstParam(params.search),
     city: firstParam(params.city),
@@ -241,13 +247,13 @@ export default async function Home({ searchParams }: HomeProps) {
               aria-label="Cómo funciona Arma tu pogo"
               className="mt-5 scroll-mt-20 pt-2 sm:mt-6"
             >
-              <ul className="grid grid-cols-1 divide-y divide-border-subtle/50 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x lg:divide-border-subtle/60">
+              <ul className="grid grid-cols-1 divide-y divide-border-subtle/50 min-[350px]:grid-cols-2 min-[350px]:gap-x-4 min-[350px]:gap-y-3.5 min-[350px]:divide-y-0 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-border-subtle/60">
                 {HOW_IT_WORKS_PILLARS.map((pillar, index) => {
                   const PillarIcon = pillar.icon;
                   return (
                     <li
                       key={pillar.title}
-                      className={`flex items-start gap-3.5 py-3 sm:px-5 sm:py-2.5 lg:py-1 ${
+                      className={`flex items-start gap-2.5 py-3 min-[350px]:py-1 sm:gap-3.5 sm:px-5 sm:py-2.5 lg:py-1 ${
                         index === 0 ? "sm:pl-0 lg:pl-0" : ""
                       } ${index === HOW_IT_WORKS_PILLARS.length - 1 ? "lg:pr-0" : ""}`}
                     >
@@ -255,13 +261,13 @@ export default async function Home({ searchParams }: HomeProps) {
                         size={30}
                         strokeWidth={1.6}
                         aria-hidden="true"
-                        className="mt-0.5 shrink-0 text-foreground/90"
+                        className="mt-0.5 h-6 w-6 shrink-0 text-foreground/90 sm:h-[30px] sm:w-[30px]"
                       />
                       <div className="min-w-0">
-                        <h2 className="text-[0.9375rem] font-semibold leading-snug text-foreground">
+                        <h2 className="text-[0.875rem] font-semibold leading-snug text-foreground sm:text-[0.9375rem]">
                           {pillar.title}
                         </h2>
-                        <p className="mt-0.5 text-[0.8125rem] leading-snug text-muted-foreground">
+                        <p className="mt-0.5 text-xs leading-snug text-muted-foreground sm:text-[0.8125rem]">
                           {pillar.description}
                         </p>
                       </div>
@@ -294,8 +300,8 @@ export default async function Home({ searchParams }: HomeProps) {
           </div>
 
           <div className="atp-editorial-container relative z-10">
-            <div className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-7">
-              <div className="relative inline-block px-6 py-3 sm:px-8 sm:py-3.5">
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-x-3 gap-y-2.5 sm:mb-7 sm:gap-4">
+              <div className="relative inline-block px-4 py-2 sm:px-8 sm:py-3.5">
                 <Image
                   src="/branding/editorial/paper-cream.webp"
                   alt=""
@@ -307,7 +313,7 @@ export default async function Home({ searchParams }: HomeProps) {
                 <div className="relative z-10">
                   <h2
                     id="events-heading"
-                    className="font-editorial-display overflow-visible pr-1 text-[clamp(2.2rem,4.6vw,3.35rem)] leading-none tracking-[-0.01em] text-ink-dark"
+                    className="font-editorial-display overflow-visible pr-1 text-[clamp(1.75rem,7.2vw,3.35rem)] leading-none tracking-[-0.01em] text-ink-dark sm:text-[clamp(2.2rem,4.6vw,3.35rem)]"
                   >
                     Próximas fechas
                     <span className="sr-only"> — Cartelera de recitales</span>
@@ -319,7 +325,7 @@ export default async function Home({ searchParams }: HomeProps) {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-4">
+              <div className="flex flex-wrap items-center gap-3 sm:gap-4">
                 {hasFilters && (
                   <Link
                     href="/#cartelera"
@@ -330,10 +336,12 @@ export default async function Home({ searchParams }: HomeProps) {
                 )}
                 <Link
                   href="/events"
-                  className="inline-flex min-h-11 items-center gap-2 border-b border-border-control pb-1 text-[0.9375rem] font-semibold text-foreground transition-colors hover:border-signal-red hover:text-signal-red sm:text-base"
+                  className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap border-b border-border-control pb-1 text-sm font-semibold text-foreground transition-colors hover:border-signal-red hover:text-signal-red sm:gap-2 sm:text-base"
                 >
-                  <span>Ver toda la cartelera</span>
-                  <AppIcon icon={ArrowRight} size="md" className="text-signal-red" />
+                  <span className="sm:hidden">Ver todas</span>
+                  <span className="hidden sm:inline">Ver toda la cartelera</span>
+                  <AppIcon icon={ArrowRight} size="sm" className="text-signal-red sm:hidden" />
+                  <AppIcon icon={ArrowRight} size="md" className="hidden text-signal-red sm:block" />
                 </Link>
               </div>
             </div>
@@ -375,8 +383,7 @@ export default async function Home({ searchParams }: HomeProps) {
                     <EventCard
                       key={event.id}
                       event={event}
-                      variant="horizontal"
-                      featured={events.length === 1}
+                      variant={events.length === 1 ? "editorial-featured" : "editorial-poster"}
                       prioritizeImage={index === 0}
                     />
                   ))}
@@ -456,7 +463,11 @@ export default async function Home({ searchParams }: HomeProps) {
         </section>
       </main>
 
-      <Footer />
+      <Footer
+        variant="editorial"
+        isAuthenticated={Boolean(user)}
+        dashboardHref={user ? dashboardHref : undefined}
+      />
     </div>
   );
 }

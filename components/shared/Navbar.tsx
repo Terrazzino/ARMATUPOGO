@@ -23,9 +23,9 @@ export async function Navbar({ variant = "public" }: NavbarProps) {
     : "atp-editorial-container";
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border-subtle bg-canvas/95 text-foreground">
+    <header className="sticky top-0 z-30 border-b border-border-subtle bg-canvas text-foreground">
       <div
-        className={`${containerClass} flex min-h-[4.25rem] items-center justify-between gap-4 sm:min-h-[4.75rem]`}
+        className={`${containerClass} flex min-h-[4.25rem] items-center justify-between gap-3 sm:min-h-[4.75rem] sm:gap-6`}
       >
         {/* Brand identity */}
         <Link
@@ -95,7 +95,7 @@ export async function Navbar({ variant = "public" }: NavbarProps) {
               <div className="flex items-center gap-2 lg:hidden">
                 <Link
                   href="/auth/register"
-                  className="atp-button atp-button-primary min-h-11 px-4 text-sm"
+                  className="atp-button atp-button-primary hidden min-h-11 px-4 text-sm min-[380px]:inline-flex"
                 >
                   Registrarse
                 </Link>

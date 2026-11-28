@@ -1,5 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Calendar, MapPin } from "lucide-react";
+import { ArrowRight, MapPin } from "lucide-react";
 import { EventLineupModal, type LineupProject } from "@/components/events/EventLineupModal";
 import { AppIcon } from "@/components/shared/Icon";
 import {
@@ -15,6 +16,12 @@ import {
   getTicketPriceInfo,
   type TicketPriceSource,
 } from "@/lib/ticket-price";
+
+export type EventCardVariant =
+  | "vertical"
+  | "horizontal"
+  | "editorial-featured"
+  | "editorial-poster";
 
 interface EventCardProps {
   event: {
@@ -40,7 +47,7 @@ interface EventCardProps {
     }>;
   };
   prioritizeImage?: boolean;
-  variant?: "vertical" | "horizontal";
+  variant?: EventCardVariant;
   featured?: boolean;
 }
 
@@ -108,60 +115,92 @@ function getEditorialPriceChip(entradas?: TicketPriceSource[]) {
   };
 }
 
+function EditorialFlyerVisual({
+  bannerUrl,
+  titulo,
+  editorialDate,
+  prioritizeImage,
+}: {
+  bannerUrl?: string | null;
+  titulo: string;
+  editorialDate: string;
+  prioritizeImage: boolean;
+}) {
+  if (bannerUrl) {
+    return (
+      <div className="flex h-full w-full items-center justify-center bg-[#0F0F0E]">
+        {/* Las URLs de flyers son externas y no tienen un host único configurable. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={bannerUrl}
+          alt={`Flyer de ${titulo}`}
+          loading={prioritizeImage ? "eager" : "lazy"}
+          fetchPriority={prioritizeImage ? "high" : "auto"}
+          decoding={prioritizeImage ? "sync" : "async"}
+          className="max-h-full max-w-full object-contain transition-transform duration-200 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      aria-hidden="true"
+      className="home-editorial-surface relative flex h-full w-full flex-col items-center justify-center gap-3 px-4 text-center"
+    >
+      <Image
+        src="/branding/calendario-256.webp"
+        alt=""
+        width={72}
+        height={72}
+        className="h-16 w-16 object-contain opacity-85"
+      />
+      <div className="space-y-1">
+        <p className="atp-mono text-[0.7rem] font-semibold tracking-[0.14em] text-signal-red uppercase">
+          {editorialDate}
+        </p>
+        <p className="atp-mono text-[0.6875rem] font-medium tracking-[0.12em] text-subtle-foreground uppercase">
+          Flyer próximamente
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export function EventCard({
   event,
   prioritizeImage = false,
   variant = "vertical",
-  featured = false,
 }: EventCardProps) {
   const time = formatTime24h(event.startsAt);
   const lineup = getLineup(event);
 
-  if (variant === "horizontal") {
+  if (variant === "editorial-featured" || variant === "horizontal") {
     const editorialDate = formatEditorialDateShortEsAr(event.startsAt);
     const priceChip = getEditorialPriceChip(event.entradas);
-    const gridColsClass = featured
-      ? "grid-cols-[8.75rem_minmax(0,1fr)] sm:grid-cols-[11.5rem_minmax(0,1fr)] gap-4 sm:gap-5"
-      : "grid-cols-[8.5rem_minmax(0,1fr)] sm:grid-cols-[9.75rem_minmax(0,1fr)] gap-3.5 sm:gap-4";
 
     return (
-      <article className="group flex h-full flex-col rounded-md border border-border-subtle/90 bg-gradient-to-br from-[#1C1B19] via-surface to-[#121211] p-3.5 transition-colors hover:border-border-control sm:p-4">
-        <div className={`grid flex-1 ${gridColsClass}`}>
-          <Link
-            href={`/events/${event.id}`}
-            aria-label={`Ver detalles de ${event.titulo}`}
-            className="relative block aspect-[4/5] w-full self-start overflow-hidden rounded-xs border border-border-subtle/70 bg-canvas"
-          >
-            {event.bannerUrl ? (
-              // Las URLs de flyers son externas y no tienen un host único configurable.
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={event.bannerUrl}
-                alt={`Flyer de ${event.titulo}`}
-                loading={prioritizeImage ? "eager" : "lazy"}
-                fetchPriority={prioritizeImage ? "high" : "auto"}
-                decoding={prioritizeImage ? "sync" : "async"}
-                className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-              />
-            ) : (
-              <div
-                aria-hidden="true"
-                className="flex h-full w-full flex-col items-center justify-center gap-2 bg-canvas px-2 text-center text-subtle-foreground"
-              >
-                <AppIcon icon={Calendar} size="md" />
-                <span className="atp-mono text-[0.65rem] font-semibold tracking-[0.12em] uppercase">
-                  Sin flyer
-                </span>
-              </div>
-            )}
-          </Link>
+      <article className="group grid grid-cols-1 overflow-hidden rounded-sm border border-border-subtle/80 bg-[#141413] transition-colors hover:border-border-control sm:grid-cols-[13rem_minmax(0,1fr)]">
+        <Link
+          href={`/events/${event.id}`}
+          aria-label={`Ver detalles de ${event.titulo}`}
+          className="relative block aspect-[4/5] w-full overflow-hidden border-b border-border-subtle/70 bg-[#0F0F0E] sm:border-b-0 sm:border-r"
+        >
+          <EditorialFlyerVisual
+            bannerUrl={event.bannerUrl}
+            titulo={event.titulo}
+            editorialDate={editorialDate}
+            prioritizeImage={prioritizeImage}
+          />
+        </Link>
 
-          <div className="flex min-w-0 flex-1 flex-col">
-            <p className="atp-mono whitespace-nowrap text-[0.75rem] font-semibold tracking-[0.02em] text-signal-red uppercase">
+        <div className="flex min-w-0 flex-col justify-center gap-3.5 p-4 sm:p-5">
+          <div>
+            <p className="atp-mono text-xs font-semibold tracking-[0.04em] text-signal-red uppercase">
               {editorialDate} · {time} HS
             </p>
 
-            <h3 className="mt-1.5 font-display text-[1.65rem] leading-[0.98] tracking-[0.02em] text-foreground uppercase sm:text-[1.9rem]">
+            <h3 className="mt-1 font-display text-[1.9rem] leading-[0.96] tracking-[0.02em] text-foreground uppercase sm:text-[2.2rem]">
               <Link
                 href={`/events/${event.id}`}
                 className="transition-colors hover:text-signal-red"
@@ -169,48 +208,127 @@ export function EventCard({
                 {event.titulo}
               </Link>
             </h3>
+          </div>
 
-            <div className="mt-2.5 flex items-start gap-1.5 text-sm">
-              <AppIcon
-                icon={MapPin}
-                size="sm"
-                className="mt-0.5 text-muted-foreground"
-              />
-              <div className="min-w-0">
-                <p className="truncate text-[0.9375rem] font-semibold text-foreground">
-                  {event.nombreLugar || "Lugar a confirmar"}
-                </p>
-                <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
-                  {event.ubicacion}
-                  {event.ciudad ? ` · ${event.ciudad}` : ""}
-                </p>
-              </div>
+          <div className="flex items-start gap-2">
+            <AppIcon
+              icon={MapPin}
+              size="sm"
+              className="mt-0.5 text-muted-foreground"
+            />
+            <div className="min-w-0">
+              <p className="text-[0.9375rem] font-semibold text-foreground">
+                {event.nombreLugar || "Lugar a confirmar"}
+              </p>
+              <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
+                {event.ubicacion}
+                {event.ciudad ? ` · ${event.ciudad}` : ""}
+              </p>
             </div>
+          </div>
 
-            <div className="mt-2">
-              <EventLineupModal
-                eventTitle={event.titulo}
-                projects={lineup}
-                variant="editorial"
-              />
+          <div>
+            <EventLineupModal
+              eventTitle={event.titulo}
+              projects={lineup}
+              variant="editorial"
+            />
+          </div>
+
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle/70 pt-3.5">
+            <span
+              aria-label={priceChip.ariaLabel}
+              className="atp-mono inline-flex min-h-10 items-center rounded-xs bg-paper-light px-3.5 py-2 text-sm font-bold leading-none tracking-[0.02em] text-ink-dark sm:text-base"
+            >
+              {priceChip.text}
+            </span>
+
+            <Link
+              href={`/events/${event.id}`}
+              className="atp-button atp-button-primary min-h-10 px-5 text-sm font-bold"
+            >
+              <span>Ver recital</span>
+              <AppIcon icon={ArrowRight} size="sm" />
+            </Link>
+          </div>
+        </div>
+      </article>
+    );
+  }
+
+  if (variant === "editorial-poster") {
+    const editorialDate = formatEditorialDateShortEsAr(event.startsAt);
+    const priceChip = getEditorialPriceChip(event.entradas);
+
+    return (
+      <article className="group flex h-full flex-col border-b border-border-subtle/70 pb-4">
+        <Link
+          href={`/events/${event.id}`}
+          aria-label={`Ver detalles de ${event.titulo}`}
+          className="relative block aspect-[4/5] w-full overflow-hidden rounded-xs border border-border-subtle/80 bg-[#0F0F0E] transition-colors group-hover:border-border-control"
+        >
+          <EditorialFlyerVisual
+            bannerUrl={event.bannerUrl}
+            titulo={event.titulo}
+            editorialDate={editorialDate}
+            prioritizeImage={prioritizeImage}
+          />
+        </Link>
+
+        <div className="flex min-w-0 flex-1 flex-col pt-3.5">
+          <p className="atp-mono text-xs font-semibold tracking-[0.03em] text-signal-red uppercase">
+            {editorialDate} · {time} HS
+          </p>
+
+          <h3 className="mt-1 font-display text-[1.65rem] leading-[0.98] tracking-[0.02em] text-foreground uppercase sm:text-[1.85rem]">
+            <Link
+              href={`/events/${event.id}`}
+              className="transition-colors hover:text-signal-red"
+            >
+              {event.titulo}
+            </Link>
+          </h3>
+
+          <div className="mt-2 flex items-start gap-1.5">
+            <AppIcon
+              icon={MapPin}
+              size="sm"
+              className="mt-0.5 text-muted-foreground"
+            />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-foreground">
+                {event.nombreLugar || "Lugar a confirmar"}
+              </p>
+              <p className="truncate text-xs text-muted-foreground">
+                {event.ubicacion}
+                {event.ciudad ? ` · ${event.ciudad}` : ""}
+              </p>
             </div>
+          </div>
 
-            <div className="mt-auto flex items-center justify-between gap-2.5 pt-3.5">
-              <span
-                aria-label={priceChip.ariaLabel}
-                className="atp-mono inline-flex min-h-10 items-center rounded-xs bg-paper-light px-3.5 py-2 text-[0.9375rem] font-bold leading-none tracking-[0.02em] text-ink-dark"
-              >
-                {priceChip.text}
-              </span>
+          <div className="mt-2">
+            <EventLineupModal
+              eventTitle={event.titulo}
+              projects={lineup}
+              variant="editorial"
+            />
+          </div>
 
-              <Link
-                href={`/events/${event.id}`}
-                aria-label={`Ver detalle de ${event.titulo}`}
-                className="atp-button atp-button-primary min-h-10 min-w-11 px-3 sm:min-h-10 sm:min-w-12"
-              >
-                <AppIcon icon={ArrowRight} size="md" />
-              </Link>
-            </div>
+          <div className="mt-auto flex items-center justify-between gap-2.5 pt-3.5">
+            <span
+              aria-label={priceChip.ariaLabel}
+              className="atp-mono inline-flex min-h-9 items-center rounded-xs bg-paper-light px-3 py-1.5 text-sm font-bold leading-none tracking-[0.02em] text-ink-dark"
+            >
+              {priceChip.text}
+            </span>
+
+            <Link
+              href={`/events/${event.id}`}
+              className="atp-button atp-button-primary min-h-10 px-3.5 text-xs font-bold sm:text-sm"
+            >
+              <span>Ver recital</span>
+              <AppIcon icon={ArrowRight} size="sm" />
+            </Link>
           </div>
         </div>
       </article>

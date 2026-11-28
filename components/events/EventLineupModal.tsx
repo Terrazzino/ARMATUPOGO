@@ -34,12 +34,12 @@ export function EventLineupModal({
           ref={triggerRef}
           type="button"
           onClick={() => setIsOpen(true)}
-          className="inline-flex min-h-9 w-fit items-center gap-1.5 rounded-xs text-xs font-medium text-muted-foreground transition-colors hover:text-signal-red"
+          className="inline-flex min-h-9 w-fit items-center gap-1.5 rounded-sm border border-border-subtle bg-surface-elevated/80 px-2.5 py-1 text-xs font-semibold text-foreground transition-colors hover:border-border-control hover:text-signal-red"
         >
-          <AppIcon icon={Users} size="sm" />
+          <AppIcon icon={Users} size="sm" className="text-signal-red" />
           <span>
             {projects.length > 0
-              ? `Bandas (${projects.length})`
+              ? `Ver bandas (${projects.length})`
               : "Bandas de la noche"}
           </span>
         </button>

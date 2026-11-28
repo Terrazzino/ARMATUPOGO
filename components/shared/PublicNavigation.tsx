@@ -19,11 +19,6 @@ const PUBLIC_NAV_ITEMS = [
     label: "Bandas y proyectos",
     match: (p: string) => p === "/projects" || p.startsWith("/projects/"),
   },
-  {
-    href: "/#como-funciona",
-    label: "¿Cómo funciona?",
-    match: () => false,
-  },
 ] as const;
 
 interface PublicNavigationProps {
@@ -45,10 +40,10 @@ export function PublicNavigationLinks() {
             key={item.href}
             href={item.href}
             aria-current={isActive ? "page" : undefined}
-            className={`relative inline-flex min-h-11 items-center whitespace-nowrap py-2 text-[0.9375rem] font-medium transition-colors ${
+            className={`relative inline-flex min-h-11 items-center whitespace-nowrap py-2 text-[0.9375rem] tracking-[0.01em] transition-colors ${
               isActive
-                ? "text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-brand-red"
-                : "text-muted-foreground hover:text-foreground"
+                ? "font-semibold text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-brand-red"
+                : "font-medium text-muted-foreground hover:text-foreground"
             }`}
           >
             {item.label}
@@ -103,10 +98,10 @@ export function MobilePublicMenu({ user, dashboardHref }: PublicNavigationProps)
                   href={item.href}
                   onClick={() => setOpenForPathname(null)}
                   aria-current={isActive ? "page" : undefined}
-                  className={`flex min-h-11 items-center justify-between rounded-sm px-3 text-[0.9375rem] font-medium transition-colors ${
+                  className={`flex min-h-11 items-center justify-between rounded-sm px-3 text-[0.9375rem] transition-colors ${
                     isActive
-                      ? "border-l-2 border-l-brand-red bg-surface text-foreground"
-                      : "text-muted-foreground hover:bg-surface-hover hover:text-foreground"
+                      ? "border-l-2 border-l-brand-red bg-surface font-semibold text-foreground"
+                      : "font-medium text-muted-foreground hover:bg-surface-hover hover:text-foreground"
                   }`}
                 >
                   <span>{item.label}</span>
@@ -129,13 +124,22 @@ export function MobilePublicMenu({ user, dashboardHref }: PublicNavigationProps)
                   </div>
                 </>
               ) : (
-                <Link
-                  href="/auth/login"
-                  onClick={() => setOpenForPathname(null)}
-                  className="atp-button atp-button-secondary w-full text-sm"
-                >
-                  Ingresar
-                </Link>
+                <>
+                  <Link
+                    href="/auth/login"
+                    onClick={() => setOpenForPathname(null)}
+                    className="atp-button atp-button-secondary w-full text-sm"
+                  >
+                    Ingresar
+                  </Link>
+                  <Link
+                    href="/auth/register"
+                    onClick={() => setOpenForPathname(null)}
+                    className="atp-button atp-button-primary w-full text-sm min-[380px]:hidden"
+                  >
+                    Registrarse
+                  </Link>
+                </>
               )}
             </div>
           </nav>
