@@ -11,7 +11,7 @@ web
 - **Músicos y organizadores, con la misma prioridad** (núcleo del marketplace). Cuando sus necesidades choquen, ninguno se subordina por defecto.
   - **Músico:** representa uno o varios proyectos musicales (banda, solista, dúo, tributo). Busca fechas, postula proyectos, negocia cachés, gestiona su disponibilidad y valora organizadores.
   - **Organizador:** persona o entidad que arma recitales. Publica eventos, recibe postulaciones, selecciona proyectos directamente, negocia y valora proyectos.
-- **Público (secundario):** no necesita cuenta. Consulta la cartelera, el detalle de eventos, los artistas participantes y enlaces públicos.
+- **Público (secundario):** no necesita cuenta. Consulta la cartelera, el detalle público de eventos (incluyendo precio informativo de entrada y artistas confirmados), los perfiles públicos de proyectos musicales y enlaces externos. No accede al caché ofrecido ni a la capacidad/cupos operativos de contratación de eventos (reservados a músicos autenticados y al organizador propietario).
 - Una cuenta tiene un único rol (`MUSICO` u `ORGANIZADOR`), elegido en el registro y no modificable durante el MVP.
 
 ## Product Purpose

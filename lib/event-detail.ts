@@ -60,3 +60,34 @@ export function canShowEventApplication(
 ) {
   return !disabledReason && projectStates.includes("DISPONIBLE");
 }
+
+/**
+ * Determina en servidor si el usuario autenticado puede ver datos operativos
+ * del recital (caché ofrecido, capacidad total y cupos disponibles).
+ * - Visitantes sin sesión: nunca.
+ * - Músicos autenticados: sí (requieren conocer condiciones para postularse).
+ * - Organizadores: únicamente si son propietarios del evento.
+ */
+export function canViewEventOperationalDetails(
+  viewer: { id: string; rol: RolUsuario } | null | undefined,
+  organizerId: string
+): boolean {
+  if (!viewer) return false;
+  if (viewer.rol === "MUSICO") return true;
+  if (viewer.rol === "ORGANIZADOR") return viewer.id === organizerId;
+  return false;
+}
+
+/**
+ * Resuelve la etiqueta pública de estado del recital usando exclusivamente
+ * el estado persistido y el estado temporal real.
+ */
+export function getEventPublicStatusLabel(input: {
+  status: EstadoEvento;
+  temporalState: EventTemporalState;
+}): string {
+  if (input.status === "CANCELADO") return "CANCELADO";
+  if (input.temporalState === "PAST") return "Finalizado";
+  if (input.temporalState === "ONGOING") return "En curso";
+  return "Fecha confirmada";
+}

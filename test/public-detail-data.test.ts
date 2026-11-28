@@ -135,6 +135,16 @@ describe("detalle público deduplicado durante el render", () => {
         entradas: expect.any(Object),
       }),
     });
+    const publicSelect = mocks.eventFindFirst.mock.calls[0][0].select;
+    expect(publicSelect).not.toHaveProperty("cacheOfrecido");
+    expect(publicSelect).not.toHaveProperty("cantidadMusicosRequerida");
+
+    await data.findOperationalEventDetailById(eventId);
+    const operationalSelect = mocks.eventFindFirst.mock.calls[1][0].select;
+    expect(operationalSelect).toMatchObject({
+      cacheOfrecido: true,
+      cantidadMusicosRequerida: true,
+    });
     expect(mocks.projectFindFirst).toHaveBeenCalledWith({
       where: { id: projectId, estaActivo: true },
       select: expect.objectContaining({

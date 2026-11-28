@@ -172,7 +172,7 @@ responden `404`, igual que los inexistentes.
 | `GET` | `/api/publico/proyectos/:proyectoId` | Perfil público de un proyecto musical activo |
 | `GET` | `/api/proyectos/buscar` | Búsqueda pública de proyectos musicales activos |
 
-Estos endpoints **nunca** devuelven: ofertas, negociaciones, postulaciones, datos privados, tokens ni credenciales.
+Estos endpoints **nunca** devuelven (independientemente de si la solicitud incluye una sesión autenticada): ofertas, negociaciones, postulaciones, `cacheOfrecido`, `cantidadMusicosRequerida`, condiciones operativas privadas de contratación de eventos, datos privados, tokens ni credenciales. El precio público de entrada (`entradas`) y el caché de referencia de los perfiles musicales sí se preservan.
 
 ---
 

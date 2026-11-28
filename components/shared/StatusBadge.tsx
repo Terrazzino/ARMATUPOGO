@@ -27,6 +27,7 @@ const TONE_CLASSES: Record<StatusTone, string> = {
 const STATUS_MAP: Record<string, StatusPresentation> = {
   // Eventos
   PUBLICADO: { label: "Publicado", tone: "success", icon: CheckCircle2 },
+  "Fecha confirmada": { label: "Fecha confirmada", tone: "success", icon: CheckCircle2 },
   "Publicado · Próximo": { label: "Publicado · Próximo", tone: "success", icon: CheckCircle2 },
   "En curso": { label: "En curso", tone: "info", icon: Info },
   "Publicado · Finalizado": { label: "Publicado · Finalizado", tone: "neutral", icon: MinusCircle },
