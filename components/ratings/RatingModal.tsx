@@ -6,8 +6,8 @@ import { createRating } from "@/app/actions/ratings";
 import { Button } from "@/components/shared/Button";
 import { FormFeedback } from "@/components/shared/FormField";
 import { Modal } from "@/components/shared/Modal";
-import { RockHandIcon } from "@/components/ratings/RockHandRating";
-import { RockHandRatingSelector } from "@/components/ratings/RockHandRatingSelector";
+import { RockStarIcon } from "@/components/ratings/RockStarRating";
+import { RockStarRatingSelector } from "@/components/ratings/RockStarRatingSelector";
 
 export interface RatingModalProps {
   contractId: string;
@@ -88,7 +88,7 @@ export function RatingModal({ contractId, targetName, triggerLabel, initiallyOpe
         onClick={openModal}
         className="atp-button atp-button-secondary text-xs"
       >
-        <RockHandIcon size={18} />
+        <RockStarIcon size={18} />
         <span>{triggerLabel ?? `Calificar a ${targetName}`}</span>
       </button>
 
@@ -131,10 +131,11 @@ export function RatingModal({ contractId, targetName, triggerLabel, initiallyOpe
             <span id={scoreLabelId} className="atp-label mb-2 block">
               Puntuación
             </span>
-            <RockHandRatingSelector
+            <RockStarRatingSelector
               value={score}
               onChange={setScore}
               labelledBy={scoreLabelId}
+              disabled={isLoading}
             />
           </div>
 

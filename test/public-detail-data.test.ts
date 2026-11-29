@@ -155,5 +155,69 @@ describe("detalle público deduplicado durante el render", () => {
         }),
       }),
     });
+    const publicProjectSelect = mocks.projectFindFirst.mock.calls[0][0].select;
+    expect(publicProjectSelect).not.toHaveProperty("cacheAproximado");
+
+    await data.findOperationalProjectDetailById(projectId);
+    const operationalProjectSelect = mocks.projectFindFirst.mock.calls[1][0].select;
+    expect(operationalProjectSelect).toMatchObject({ cacheAproximado: true });
+  });
+
+  describe("privacidad server-side del caché orientativo de proyectos", () => {
+    const ownerId = "mus-owner-1";
+    const otherMusicianId = "mus-other-2";
+    const organizerId = "org-1";
+    const rawProject = {
+      id: "proj-1",
+      nombre: "TERRA",
+      genero: "Rock",
+      cacheAproximado: 100000,
+      usuario: { id: ownerId },
+    };
+
+    it("omite cacheAproximado para visitantes sin sesión", async () => {
+      const { buildProjectDetailForViewer } = await import("@/lib/public-detail-data");
+      const result = buildProjectDetailForViewer(rawProject, null);
+
+      expect(result.operational).toBeNull();
+      expect(result.isOwner).toBe(false);
+      expect("cacheAproximado" in result.project).toBe(false);
+      expect(JSON.stringify(result)).not.toContain("100000");
+    });
+
+    it("omite cacheAproximado para músicos ajenos al proyecto", async () => {
+      const { buildProjectDetailForViewer } = await import("@/lib/public-detail-data");
+      const result = buildProjectDetailForViewer(rawProject, {
+        id: otherMusicianId,
+        rol: "MUSICO",
+      });
+
+      expect(result.operational).toBeNull();
+      expect(result.isOwner).toBe(false);
+      expect("cacheAproximado" in result.project).toBe(false);
+      expect(JSON.stringify(result)).not.toContain("100000");
+    });
+
+    it("expone cacheAproximado al propietario del proyecto", async () => {
+      const { buildProjectDetailForViewer } = await import("@/lib/public-detail-data");
+      const result = buildProjectDetailForViewer(rawProject, {
+        id: ownerId,
+        rol: "MUSICO",
+      });
+
+      expect(result.isOwner).toBe(true);
+      expect(result.operational).toEqual({ cacheAproximado: 100000 });
+    });
+
+    it("expone cacheAproximado a organizadores autenticados", async () => {
+      const { buildProjectDetailForViewer } = await import("@/lib/public-detail-data");
+      const result = buildProjectDetailForViewer(rawProject, {
+        id: organizerId,
+        rol: "ORGANIZADOR",
+      });
+
+      expect(result.isOwner).toBe(false);
+      expect(result.operational).toEqual({ cacheAproximado: 100000 });
+    });
   });
 });

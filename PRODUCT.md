@@ -11,7 +11,7 @@ web
 - **Músicos y organizadores, con la misma prioridad** (núcleo del marketplace). Cuando sus necesidades choquen, ninguno se subordina por defecto.
   - **Músico:** representa uno o varios proyectos musicales (banda, solista, dúo, tributo). Busca fechas, postula proyectos, negocia cachés, gestiona su disponibilidad y valora organizadores.
   - **Organizador:** persona o entidad que arma recitales. Publica eventos, recibe postulaciones, selecciona proyectos directamente, negocia y valora proyectos.
-- **Público (secundario):** no necesita cuenta. Consulta la cartelera, el detalle público de eventos (incluyendo precio informativo de entrada y artistas confirmados), los perfiles públicos de proyectos musicales y enlaces externos. No accede al caché ofrecido ni a la capacidad/cupos operativos de contratación de eventos (reservados a músicos autenticados y al organizador propietario).
+- **Público (secundario):** no necesita cuenta. Consulta la cartelera, el detalle público de eventos (incluyendo precio informativo de entrada y artistas confirmados), los perfiles públicos de proyectos musicales y enlaces externos. No accede al caché ofrecido ni a la capacidad/cupos operativos de contratación de eventos (reservados a músicos autenticados y al organizador propietario), ni al caché orientativo de proyectos musicales (reservado a organizadores autenticados y al músico propietario del proyecto).
 - Una cuenta tiene un único rol (`MUSICO` u `ORGANIZADOR`), elegido en el registro y no modificable durante el MVP.
 
 ## Product Purpose
@@ -46,7 +46,7 @@ Un marketplace con flujo de contratación explícito y auditable: postulación o
 - Lenguaje del producto: **español de Argentina con voseo**.
 - Atributos del producto: **autenticidad, energía, pertenencia a la comunidad musical, cercanía, profesionalismo y confianza**.
 - Identidad rockera: debe sentirse auténtica y propia de la escena, evitando clichés visuales, excesos decorativos y cualquier decisión que perjudique la usabilidad (`AGENTS.md` §17).
-- Lo demás presente en el código (valoración con "mano rockera", ilustraciones, tipografías y paleta actuales) es evidencia del estado actual, **no** compromiso confirmado.
+- El sistema oficial de puntuaciones utiliza la estrella vectorial **Rock Star** (`public/branding/editorial/rating-star.svg`), mientras que la ilustración serigráfica de la mano rockera (`valoracion-256.webp`) se conserva como recurso de marca para estados vacíos o confirmaciones.
 
 ## Evidence on Hand
 

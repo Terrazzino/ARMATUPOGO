@@ -878,5 +878,5 @@ GET {{base}}/api/publico/eventos/{{eventoId}}
 # @name getPerfilPublicoProyecto
 # Qué prueba: Consulta pública de un proyecto musical activo.
 # Status esperado: 200 OK.
-# Por qué: El proyecto está activo y es público.
+# Por qué: El proyecto está activo y es público; devuelve únicamente información pública y valoraciones sin exponer `cacheAproximado`.
 GET {{base}}/api/publico/proyectos/{{proyectoId}}

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, MapPin, Music, Search, X } from "lucide-react";
-import { getPublicProjects } from "@/app/actions/projects";
+import { getDirectoryProjectsForViewer } from "@/app/actions/projects";
 import { ProjectCard } from "@/components/projects/ProjectCard";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { Footer } from "@/components/shared/Footer";
@@ -55,7 +55,10 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
   const isOrganizer = user?.rol === "ORGANIZADOR";
   const dashboardHref =
     user?.rol === "MUSICO" ? "/dashboard/musician" : "/dashboard/organizer";
-  const projects = await getPublicProjects(filters);
+  const projects = await getDirectoryProjectsForViewer(
+    filters,
+    user ? { id: user.id, rol: user.rol } : null
+  );
 
   return (
     <div className="atp-page home-editorial-surface flex min-h-screen flex-col text-foreground">
@@ -275,6 +278,7 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
                   project={project}
                   variant="editorial"
                   prioritizeImage={index < 3}
+                  showCache={project.showCache}
                 />
               ))}
             </div>

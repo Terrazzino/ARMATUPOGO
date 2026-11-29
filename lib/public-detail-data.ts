@@ -9,7 +9,11 @@ import {
   publicEventDetailSelect,
 } from "@/lib/event-access";
 import { prisma } from "@/lib/prisma";
-import { publicProjectDetailSelect } from "@/lib/project-access";
+import {
+  canViewProjectCache,
+  operationalProjectDetailSelect,
+  publicProjectDetailSelect,
+} from "@/lib/project-access";
 import type { RolUsuario } from "@/lib/types";
 
 /** Lectura pública sin memoización para consumidores fuera del render RSC. */
@@ -51,6 +55,19 @@ export async function findOperationalEventDetailById(id: string) {
   }
 }
 
+/** Lectura interna en servidor de proyecto con caché orientativo para filtrar por rol/propiedad. */
+export async function findOperationalProjectDetailById(id: string) {
+  try {
+    return await prisma.proyectoMusical.findFirst({
+      where: { id, estaActivo: true },
+      select: operationalProjectDetailSelect,
+    });
+  } catch (error) {
+    console.warn("Could not fetch operational project detail by ID:", (error as Error).message);
+    return null;
+  }
+}
+
 /**
  * React descarta esta memoización al finalizar la solicitud de render.
  * Sólo comparte el detalle público equivalente entre metadata y página.
@@ -58,6 +75,7 @@ export async function findOperationalEventDetailById(id: string) {
 export const getPublicEventDetailForRender = cache(findPublicEventDetailById);
 export const getOperationalEventDetailForRender = cache(findOperationalEventDetailById);
 export const getPublicProjectDetailForRender = cache(findPublicProjectDetailById);
+export const getOperationalProjectDetailForRender = cache(findOperationalProjectDetailById);
 
 export interface EventDetailViewer {
   id: string;
@@ -114,6 +132,36 @@ export function buildEventDetailForViewer<
           cuposTotales: capacity.cuposTotales,
           cuposDisponibles: capacity.cuposDisponibles,
           applicationDisabledReason,
+        }
+      : null,
+  };
+}
+
+/**
+ * Proyección server-side del detalle de proyecto musical filtrada por rol y propiedad.
+ * Garantiza que visitantes sin sesión y músicos ajenos nunca reciban `cacheAproximado`.
+ */
+export function buildProjectDetailForViewer<
+  TProject extends {
+    id: string;
+    cacheAproximado: unknown;
+    usuario: { id: string };
+  },
+>(project: TProject, viewer: EventDetailViewer | null | undefined) {
+  const canViewCache = canViewProjectCache(viewer, project.usuario.id);
+  const isOwner = Boolean(
+    viewer && viewer.rol === "MUSICO" && viewer.id === project.usuario.id
+  );
+
+  const { cacheAproximado: _omittedCache, ...publicProject } = project;
+  void _omittedCache;
+
+  return {
+    project: publicProject,
+    isOwner,
+    operational: canViewCache
+      ? {
+          cacheAproximado: project.cacheAproximado,
         }
       : null,
   };

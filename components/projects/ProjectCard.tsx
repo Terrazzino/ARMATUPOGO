@@ -30,6 +30,7 @@ type ProjectCardProps =
       project: ProjectCardProject;
       variant?: "public" | "editorial";
       prioritizeImage?: boolean;
+      showCache?: boolean;
     }
   | {
       project: ProjectCardProject & { estaActivo: boolean };
@@ -174,13 +175,15 @@ export function ProjectCard(props: ProjectCardProps) {
     );
   }
 
-  const { project, prioritizeImage = false } = props;
+  const { project, prioritizeImage = false, showCache = false } = props;
   const genre = project.genero.trim();
   const city = project.ciudad?.trim() || "";
   const description = project.descripcion?.trim() || "";
-  const formattedCache = formatCurrencyArs(project.cacheAproximado);
+  const formattedCache = showCache ? formatCurrencyArs(project.cacheAproximado) : null;
   const cacheNumeric =
-    project.cacheAproximado == null ? null : Number(project.cacheAproximado.toString());
+    showCache && project.cacheAproximado != null
+      ? Number(project.cacheAproximado.toString())
+      : null;
   const hasCache = Boolean(formattedCache && cacheNumeric !== null && cacheNumeric > 0);
 
   return (
@@ -235,19 +238,25 @@ export function ProjectCard(props: ProjectCardProps) {
           </p>
         )}
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-2 sm:mt-auto sm:pt-4">
-          <div className="min-w-0">
-            {hasCache ? (
-              <p className="atp-mono text-xs font-semibold text-foreground sm:text-sm">
-                <span className="font-sans text-[0.6875rem] font-medium tracking-[0.04em] text-subtle-foreground uppercase">
-                  Caché ref.{" "}
-                </span>
-                {formattedCache}
-              </p>
-            ) : (
-              <p className="text-xs text-subtle-foreground">Caché a convenir</p>
-            )}
-          </div>
+        <div
+          className={`mt-3 flex flex-wrap items-center gap-2 pt-2 sm:mt-auto sm:pt-4 ${
+            showCache ? "justify-between" : "justify-start sm:justify-end"
+          }`}
+        >
+          {showCache && (
+            <div className="min-w-0">
+              {hasCache ? (
+                <p className="atp-mono text-xs font-semibold text-foreground sm:text-sm">
+                  <span className="font-sans text-[0.6875rem] font-medium tracking-[0.04em] text-subtle-foreground uppercase">
+                    Caché ref.{" "}
+                  </span>
+                  {formattedCache}
+                </p>
+              ) : (
+                <p className="text-xs text-subtle-foreground">Caché a convenir</p>
+              )}
+            </div>
+          )}
 
           <Link
             href={`/projects/${project.id}`}

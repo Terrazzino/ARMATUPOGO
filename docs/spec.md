@@ -2136,7 +2136,8 @@ Los endpoints públicos nunca devolverán (incluso si la solicitud incluye una s
 - ofertas;
 - negociaciones;
 - postulaciones;
-- `cacheOfrecido`, `cantidadMusicosRequerida` ni condiciones operativas privadas de contratación de eventos (visibles únicamente para músicos autenticados y el organizador propietario mediante flujos autorizados; el caché de referencia de los perfiles musicales continúa siendo público);
+- `cacheOfrecido`, `cantidadMusicosRequerida` ni condiciones operativas privadas de contratación de eventos (visibles únicamente para músicos autenticados y el organizador propietario mediante flujos autorizados);
+- `cacheAproximado` de proyectos musicales en endpoints públicos (`/api/proyectos/buscar` y `/api/publico/proyectos/:proyectoId`), reservado exclusivamente al propietario del proyecto y a organizadores autenticados;
 - datos privados;
 - tokens;
 - credenciales.
