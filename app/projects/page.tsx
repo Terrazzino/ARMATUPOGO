@@ -53,8 +53,6 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
   };
   const hasFilters = Boolean(filters.search || filters.genre || filters.city);
   const isOrganizer = user?.rol === "ORGANIZADOR";
-  const dashboardHref =
-    user?.rol === "MUSICO" ? "/dashboard/musician" : "/dashboard/organizer";
   const projects = await getDirectoryProjectsForViewer(
     filters,
     user ? { id: user.id, rol: user.rol } : null
@@ -286,11 +284,7 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
         </div>
       </main>
 
-      <Footer
-        variant={isOrganizer ? "compact" : "editorial"}
-        isAuthenticated={Boolean(user)}
-        dashboardHref={user ? dashboardHref : undefined}
-      />
+      <Footer variant="compact" container="editorial" />
     </div>
   );
 }

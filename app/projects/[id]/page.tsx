@@ -220,9 +220,6 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
   const showHiringSidebar = Boolean(
     user?.rol === "ORGANIZADOR" || isOwner || !user
   );
-  const dashboardHref =
-    user?.rol === "MUSICO" ? "/dashboard/musician" : "/dashboard/organizer";
-  const footerVariant = user ? "compact" : "editorial";
 
   return (
     <div className="atp-page flex min-h-screen flex-col bg-canvas">
@@ -650,11 +647,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
         </div>
       </main>
 
-      <Footer
-        variant={footerVariant}
-        isAuthenticated={Boolean(user)}
-        dashboardHref={user ? dashboardHref : undefined}
-      />
+      <Footer variant="compact" container="editorial" />
     </div>
   );
 }

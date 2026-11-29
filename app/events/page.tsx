@@ -93,8 +93,6 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
   };
   const hasFilters = Boolean(filters.search || filters.city);
   const isMusician = user?.rol === "MUSICO";
-  const dashboardHref =
-    user?.rol === "MUSICO" ? "/dashboard/musician" : "/dashboard/organizer";
   const musicianBoard = isMusician ? await getPaginatedMusicianEvents(filters) : null;
   const publicBoard = musicianBoard ? null : await getPaginatedPublicEvents(filters);
   const totalCount = musicianBoard?.totalCount ?? publicBoard?.totalCount ?? 0;
@@ -288,11 +286,7 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
         </div>
       </main>
 
-      <Footer
-        variant={isMusician ? "compact" : "editorial"}
-        isAuthenticated={Boolean(user)}
-        dashboardHref={user ? dashboardHref : undefined}
-      />
+      <Footer variant="compact" container="editorial" />
     </div>
   );
 }
