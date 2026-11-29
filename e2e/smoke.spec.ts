@@ -20,13 +20,13 @@ test.describe("Smoke Test — Navegación pública", () => {
   test("carga la pantalla de login con sus campos accesibles", async ({ page }) => {
     await page.goto("/auth/login");
 
-    const heading = page.getByRole("heading", { name: /iniciar sesión/i });
+    const heading = page.getByRole("heading", { level: 1, name: /volvé al pogo/i });
     await expect(heading).toBeVisible();
 
     const emailInput = page.getByLabel(/email/i);
     await expect(emailInput).toBeVisible();
 
-    const passwordInput = page.getByLabel(/contraseña/i);
+    const passwordInput = page.getByLabel("Contraseña", { exact: true });
     await expect(passwordInput).toBeVisible();
 
     const submitButton = page.getByRole("button", { name: /iniciar sesión/i });

@@ -22,7 +22,7 @@ export async function loginViaUI(
   await expect(emailInput).toBeVisible();
   await emailInput.fill(email);
 
-  const passwordInput = page.getByLabel(/contraseña/i);
+  const passwordInput = page.getByLabel("Contraseña", { exact: true });
   await passwordInput.fill(password);
 
   const submitButton = page.getByRole("button", { name: /iniciar sesión/i });

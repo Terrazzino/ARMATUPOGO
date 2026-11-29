@@ -348,9 +348,10 @@ test.describe("Flujo Principal End-to-End (Clase 13 MDW)", () => {
     await expect(rateButton).toBeVisible();
     await rateButton.click();
 
-    // Seleccionar puntuación máxima (5 manos de rock)
+    // Seleccionar puntuación máxima (5 estrellas Rock Star)
     const fiveStarsButton = page.getByRole("button", {
-      name: "Calificar con 5 de 5",
+      name: "Calificar con 5 de 5 (Excelente)",
+      exact: true,
     });
     await expect(fiveStarsButton).toBeVisible();
     await fiveStarsButton.click();

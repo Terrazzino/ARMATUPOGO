@@ -67,7 +67,9 @@ test.describe("Permisos y control de acceso por rol (Clase 13 MDW)", () => {
       // 1. Dashboard raíz
       await page.goto("/dashboard");
       await page.waitForURL(/\/auth\/login/, { timeout: 10000 });
-      await expect(page.getByRole("heading", { name: /iniciar sesión/i })).toBeVisible();
+      await expect(
+        page.getByRole("heading", { level: 1, name: /volvé al pogo/i })
+      ).toBeVisible();
 
       // 2. Dashboard de músico
       await page.goto("/dashboard/musician");
