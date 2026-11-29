@@ -134,7 +134,7 @@ export default async function Home({ searchParams }: HomeProps) {
 
         {/* Hero Editorial + Integrated Search & Pillars */}
         <section className="relative overflow-x-clip">
-          {/* Provisional atmospheric concert photography — replaceable via public/branding/home-hero.optimized.webp */}
+          {/* Fotografía editorial principal del Hero — public/branding/home-hero.optimized.webp */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
             <Image
               src="/branding/home-hero.optimized.webp"
@@ -142,7 +142,7 @@ export default async function Home({ searchParams }: HomeProps) {
               fill
               priority
               sizes="100vw"
-              className="object-cover object-[68%_24%] sm:object-[74%_30%] lg:object-[78%_34%]"
+              className="object-cover object-[74%_22%] sm:object-[80%_26%] lg:object-[78%_24%]"
             />
             <div className="home-hero-scrim absolute inset-0" />
           </div>
