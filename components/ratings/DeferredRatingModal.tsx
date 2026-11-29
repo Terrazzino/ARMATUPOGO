@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { RockHandIcon } from "@/components/ratings/RockHandRating";
+import { RockStarIcon } from "@/components/ratings/RockStarRating";
 import type { RatingModalProps } from "@/components/ratings/RatingModal";
 
 const RatingModal = dynamic(
@@ -10,7 +10,7 @@ const RatingModal = dynamic(
   {
     loading: () => (
       <button type="button" disabled aria-busy="true" className="atp-button atp-button-secondary text-xs">
-        <RockHandIcon size={18} />
+        <RockStarIcon size={18} />
         <span>Cargando valoración...</span>
       </button>
     ),
@@ -28,7 +28,7 @@ export function DeferredRatingModal(props: RatingModalProps) {
       onClick={() => setActivated(true)}
       className="atp-button atp-button-secondary text-xs"
     >
-      <RockHandIcon size={18} />
+      <RockStarIcon size={18} />
       <span>{props.triggerLabel ?? `Calificar a ${props.targetName}`}</span>
     </button>
   );

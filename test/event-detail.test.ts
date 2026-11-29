@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   canShowEventApplication,
+  canViewEventOperationalDetails,
   getEventApplicationDisabledReason,
   getEventDetailNavigation,
+  getEventPublicStatusLabel,
   getEventTemporalState,
   hasEventFlyer,
 } from "@/lib/event-detail";
+import { buildEventDetailForViewer } from "@/lib/public-detail-data";
 
 describe("detalle de eventos", () => {
   const now = new Date("2026-10-21T18:00:00.000Z");
@@ -93,5 +96,98 @@ describe("detalle de eventos", () => {
       ["DISPONIBLE"],
       "Este evento ya finalizó y no acepta postulaciones."
     )).toBe(false);
+  });
+
+  it("resuelve etiquetas públicas claras sin alterar estados persistidos", () => {
+    expect(getEventPublicStatusLabel({ status: "PUBLICADO", temporalState: "UPCOMING" })).toBe(
+      "Fecha confirmada"
+    );
+    expect(getEventPublicStatusLabel({ status: "PUBLICADO", temporalState: "ONGOING" })).toBe(
+      "En curso"
+    );
+    expect(getEventPublicStatusLabel({ status: "PUBLICADO", temporalState: "PAST" })).toBe(
+      "Finalizado"
+    );
+    expect(getEventPublicStatusLabel({ status: "CANCELADO", temporalState: "UPCOMING" })).toBe(
+      "CANCELADO"
+    );
+  });
+
+  describe("visibilidad server-side de caché y capacidad por rol", () => {
+    const organizerId = "org-owner-1";
+    const otherOrganizerId = "org-other-2";
+    const musicianId = "mus-1";
+    const rawEvent = {
+      id: "evt-1",
+      titulo: "Noche de Rock",
+      estado: "PUBLICADO" as const,
+      startsAt: "2026-10-22T20:00:00.000Z",
+      endsAt: "2026-10-22T23:00:00.000Z",
+      cantidadMusicosRequerida: 3,
+      cacheOfrecido: 50000,
+      organizador: { id: organizerId },
+      contrataciones: [{ estado: "ACORDADO" as const }],
+    };
+
+    it("autoriza datos operativos solo a músicos y al organizador propietario", () => {
+      expect(canViewEventOperationalDetails(null, organizerId)).toBe(false);
+      expect(canViewEventOperationalDetails({ id: otherOrganizerId, rol: "ORGANIZADOR" }, organizerId)).toBe(false);
+      expect(canViewEventOperationalDetails({ id: organizerId, rol: "ORGANIZADOR" }, organizerId)).toBe(true);
+      expect(canViewEventOperationalDetails({ id: musicianId, rol: "MUSICO" }, organizerId)).toBe(true);
+    });
+
+    it("omite caché y capacidad del payload para visitantes sin sesión", () => {
+      const result = buildEventDetailForViewer(rawEvent, null, now);
+
+      expect(result.operational).toBeNull();
+      expect(result.isOwner).toBe(false);
+      expect(result.acceptsApplications).toBe(true);
+      expect("cacheOfrecido" in result.event).toBe(false);
+      expect("cantidadMusicosRequerida" in result.event).toBe(false);
+      expect(JSON.stringify(result)).not.toContain("50000");
+    });
+
+    it("omite caché y capacidad para un organizador que no es propietario del evento", () => {
+      const result = buildEventDetailForViewer(
+        rawEvent,
+        { id: otherOrganizerId, rol: "ORGANIZADOR" },
+        now
+      );
+
+      expect(result.operational).toBeNull();
+      expect(result.isOwner).toBe(false);
+      expect("cacheOfrecido" in result.event).toBe(false);
+      expect("cantidadMusicosRequerida" in result.event).toBe(false);
+    });
+
+    it("expone caché, capacidad y cupos al músico autenticado", () => {
+      const result = buildEventDetailForViewer(rawEvent, { id: musicianId, rol: "MUSICO" }, now);
+
+      expect(result.isOwner).toBe(false);
+      expect(result.operational).toEqual({
+        cacheOfrecido: 50000,
+        cuposOcupados: 1,
+        cuposTotales: 3,
+        cuposDisponibles: 2,
+        applicationDisabledReason: undefined,
+      });
+    });
+
+    it("expone caché y capacidad al organizador propietario del evento", () => {
+      const result = buildEventDetailForViewer(
+        rawEvent,
+        { id: organizerId, rol: "ORGANIZADOR" },
+        now
+      );
+
+      expect(result.isOwner).toBe(true);
+      expect(result.operational).toEqual({
+        cacheOfrecido: 50000,
+        cuposOcupados: 1,
+        cuposTotales: 3,
+        cuposDisponibles: 2,
+        applicationDisabledReason: undefined,
+      });
+    });
   });
 });

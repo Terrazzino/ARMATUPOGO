@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  formatRatingScoreEsAr,
   getProjectReputationPresentation,
   getRatingActionState,
+  getRatingLabel,
+  getStarFillRatio,
   getVisibleRatingValue,
+  RATING_LABELS,
 } from "@/lib/rating-presentation";
 
 describe("presentación de valoraciones", () => {
@@ -74,5 +78,32 @@ describe("presentación de valoraciones", () => {
       averageScore: 0,
       ratings: [],
     });
+  });
+
+  it("formatea puntuaciones en español de Argentina con coma decimal", () => {
+    expect(formatRatingScoreEsAr(5)).toBe("5");
+    expect(formatRatingScoreEsAr(3.5)).toBe("3,5");
+    expect(formatRatingScoreEsAr(4.7)).toBe("4,7");
+    expect(formatRatingScoreEsAr(4.0)).toBe("4");
+  });
+
+  it("calcula el relleno proporcional de estrellas Rock Star para enteros y decimales", () => {
+    expect([1, 2, 3, 4, 5].map((pos) => getStarFillRatio(3.5, pos))).toEqual([1, 1, 1, 0.5, 0]);
+    expect([1, 2, 3, 4, 5].map((pos) => getStarFillRatio(4.7, pos))).toEqual([1, 1, 1, 1, 0.7]);
+    expect([1, 2, 3, 4, 5].map((pos) => getStarFillRatio(0, pos))).toEqual([0, 0, 0, 0, 0]);
+    expect([1, 2, 3, 4, 5].map((pos) => getStarFillRatio(5, pos))).toEqual([1, 1, 1, 1, 1]);
+  });
+
+  it("expone las etiquetas orientativas de 1 a 5 para el selector interactivo", () => {
+    expect(RATING_LABELS).toEqual({
+      1: "Muy mala",
+      2: "Mala",
+      3: "Regular",
+      4: "Muy buena",
+      5: "Excelente",
+    });
+    expect(getRatingLabel(1)).toBe("Muy mala");
+    expect(getRatingLabel(5)).toBe("Excelente");
+    expect(getRatingLabel(null)).toBeNull();
   });
 });

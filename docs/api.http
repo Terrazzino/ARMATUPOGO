@@ -864,19 +864,19 @@ GET {{base}}/api/proyectos/{{proyectoInactivoId}}/valoraciones
 # @name getCarteleraPublica
 # Qué prueba: Consulta pública de eventos vigentes no finalizados (ends_at > ahora).
 # Status esperado: 200 OK.
-# Por qué: No requiere autenticación y muestra proyectos confirmados (ACORDADO) sin exponer ofertas privadas.
+# Por qué: No requiere autenticación; muestra proyectos confirmados (ACORDADO) y precio público de entrada sin exponer ofertas, `cacheOfrecido` ni `cantidadMusicosRequerida`.
 GET {{base}}/api/publico/eventos
 
 ### 8.2. Consultar Detalle Público de Evento — Caso feliz (200)
 # @name getDetallePublicoEvento
 # Qué prueba: Consulta pública del evento por ID.
 # Status esperado: 200 OK.
-# Por qué: El evento está publicado.
+# Por qué: El evento está publicado; devuelve únicamente información pública (incluyendo entradas y bandas confirmadas) sin `cacheOfrecido` ni `cantidadMusicosRequerida`.
 GET {{base}}/api/publico/eventos/{{eventoId}}
 
 ### 8.3. Consultar Perfil Público de Proyecto Musical — Caso feliz (200)
 # @name getPerfilPublicoProyecto
 # Qué prueba: Consulta pública de un proyecto musical activo.
 # Status esperado: 200 OK.
-# Por qué: El proyecto está activo y es público.
+# Por qué: El proyecto está activo y es público; devuelve únicamente información pública y valoraciones sin exponer `cacheAproximado`.
 GET {{base}}/api/publico/proyectos/{{proyectoId}}

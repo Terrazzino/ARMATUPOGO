@@ -1,12 +1,30 @@
 import type { Prisma } from "@prisma/client";
+import type { RolUsuario } from "@/lib/types";
 import type { ProyectoMusicalInput } from "@/lib/validations/projects";
 
+/**
+ * Determina en servidor si el usuario puede consultar el caché orientativo
+ * de un proyecto musical: solo organizadores autenticados o el músico propietario.
+ */
+export function canViewProjectCache(
+  viewer: { id: string; rol: RolUsuario } | null | undefined,
+  ownerId: string
+): boolean {
+  if (!viewer) return false;
+  if (viewer.rol === "ORGANIZADOR") return true;
+  if (viewer.rol === "MUSICO") return viewer.id === ownerId;
+  return false;
+}
+
+/**
+ * Proyección estrictamente pública para listados y búsqueda de proyectos musicales.
+ * Nunca incluye `cacheAproximado`.
+ */
 export const publicProjectListSelect = {
   id: true,
   nombre: true,
   descripcion: true,
   genero: true,
-  cacheAproximado: true,
   ubicacion: true,
   ciudad: true,
   imagenUrl: true,
@@ -17,6 +35,19 @@ export const publicProjectListSelect = {
   enlacesPersonalizados: true,
 } satisfies Prisma.ProyectoMusicalSelect;
 
+/**
+ * Proyección interna para el directorio autenticado (filtrada server-side por rol y propiedad).
+ */
+export const operationalProjectListSelect = {
+  ...publicProjectListSelect,
+  usuarioId: true,
+  cacheAproximado: true,
+} satisfies Prisma.ProyectoMusicalSelect;
+
+/**
+ * Proyección estrictamente pública para el detalle de proyecto musical.
+ * Nunca incluye `cacheAproximado`.
+ */
 export const publicProjectDetailSelect = {
   ...publicProjectListSelect,
   creadoEn: true,
@@ -43,6 +74,15 @@ export const publicProjectDetailSelect = {
       },
     },
   },
+} satisfies Prisma.ProyectoMusicalSelect;
+
+/**
+ * Proyección interna con `cacheAproximado` para uso exclusivo en servidor,
+ * filtrada mediante `buildProjectDetailForViewer` antes de renderizar.
+ */
+export const operationalProjectDetailSelect = {
+  ...publicProjectDetailSelect,
+  cacheAproximado: true,
 } satisfies Prisma.ProyectoMusicalSelect;
 
 export function publicProjectWhere(filters?: {

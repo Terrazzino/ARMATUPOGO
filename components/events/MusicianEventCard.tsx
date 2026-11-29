@@ -1,5 +1,14 @@
 import Link from "next/link";
+import { ArrowRight, MapPin } from "lucide-react";
 import { DeferredApplyToEventModal } from "@/components/events/DeferredApplyToEventModal";
+import { EditorialFlyerVisual } from "@/components/events/EventCard";
+import { AppIcon } from "@/components/shared/Icon";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import {
+  formatCurrencyArs,
+  formatEditorialDateShortEsAr,
+  formatTimeRange24h,
+} from "@/lib/formatters";
 import {
   getEventOpportunityState,
   getProjectOpportunityState,
@@ -34,27 +43,14 @@ interface MusicianEventCardProps {
   prioritizeImage?: boolean;
 }
 
-function formatMoney(value: MusicianEventCardProps["event"]["cacheOfrecido"]) {
-  if (value === null) return null;
-  const amount = Number(value.toString());
-  return Number.isFinite(amount) ? `$${amount.toLocaleString("es-AR")}` : null;
-}
-
 export function MusicianEventCard({
   event,
   projects,
   prioritizeImage = false,
 }: MusicianEventCardProps) {
-  const startsAt = new Date(event.startsAt);
-  const endsAt = new Date(event.endsAt);
-  const date = startsAt.toLocaleDateString("es-AR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
-  const startTime = startsAt.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
-  const endTime = endsAt.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
-  const cache = formatMoney(event.cacheOfrecido);
+  const editorialDate = formatEditorialDateShortEsAr(event.startsAt);
+  const timeRange = formatTimeRange24h(event.startsAt, event.endsAt);
+  const cache = formatCurrencyArs(event.cacheOfrecido);
   const eventState = getEventOpportunityState({
     postulations: event.postulations,
     contracts: event.contracts,
@@ -73,83 +69,91 @@ export function MusicianEventCard({
     : isFull
       ? "La convocatoria ya completó sus cupos confirmados."
       : undefined;
-  const opportunityLabel = eventState === "DISPONIBLE" && event.hasStarted
-    ? "Evento iniciado"
-    : eventState === "DISPONIBLE" && isFull
-      ? "Convocatoria completa"
-      : musicianOpportunityLabels[eventState];
+  const opportunityLabel =
+    eventState === "DISPONIBLE" && event.hasStarted
+      ? "Evento iniciado"
+      : eventState === "DISPONIBLE" && isFull
+        ? "Convocatoria completa"
+        : musicianOpportunityLabels[eventState];
 
   return (
-    <article className="group flex h-full min-w-0 flex-col overflow-hidden border border-neutral-800 bg-neutral-950 transition-colors hover:border-neutral-600">
+    <article className="group flex h-full min-w-0 flex-col border-b border-border-subtle/70 pb-4">
       <Link
         href={`/events/${event.id}`}
         aria-label={`Ver detalles de ${event.titulo}`}
-        className="relative block aspect-[4/5] overflow-hidden bg-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-red-500"
+        className="relative block aspect-[4/5] w-full overflow-hidden rounded-xs border border-border-subtle/80 bg-[#0F0F0E] transition-colors group-hover:border-border-control"
       >
-        {event.bannerUrl ? (
-          // Las URLs de flyers son externas y no tienen un host único configurable.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={event.bannerUrl}
-            alt={`Flyer de ${event.titulo}`}
-            loading={prioritizeImage ? "eager" : "lazy"}
-            fetchPriority={prioritizeImage ? "high" : "auto"}
-            decoding="async"
-            className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.015]"
-          />
-        ) : (
-          <div className="event-flyer-placeholder h-full w-full" aria-hidden="true">
-            <span>FLYER NO DISPONIBLE</span>
-          </div>
-        )}
+        <EditorialFlyerVisual
+          bannerUrl={event.bannerUrl}
+          titulo={event.titulo}
+          editorialDate={editorialDate}
+          prioritizeImage={prioritizeImage}
+        />
       </Link>
 
-      <div className="flex flex-1 flex-col p-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-1.5">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-red-400">
-            {date} - {startTime} a {endTime} hs
+      <div className="flex min-w-0 flex-1 flex-col pt-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="atp-mono text-xs font-semibold tracking-[0.03em] text-signal-red uppercase">
+            {editorialDate} · {timeRange}
           </p>
-          <span className="border border-neutral-700 bg-neutral-900 px-2 py-1 text-[0.7rem] font-bold uppercase tracking-[0.08em] text-neutral-300">
-            {opportunityLabel}
-          </span>
+          <StatusBadge status={opportunityLabel} />
         </div>
 
-        <h2 className="atp-heading mt-1.5 text-xl">
-          <Link href={`/events/${event.id}`} className="hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500">
+        <h2 className="mt-1.5 font-display text-[1.65rem] leading-[0.98] tracking-[0.02em] text-foreground uppercase sm:text-[1.85rem]">
+          <Link
+            href={`/events/${event.id}`}
+            className="transition-colors hover:text-signal-red"
+          >
             {event.titulo}
           </Link>
         </h2>
 
-        <dl className="mt-3 space-y-2 border-t border-neutral-800 pt-2.5 text-sm">
-          <div>
-            <dt className="atp-label text-neutral-500">Lugar</dt>
-            <dd className="mt-1 font-bold text-neutral-200">
+        <div className="mt-2 flex items-start gap-1.5">
+          <AppIcon
+            icon={MapPin}
+            size="sm"
+            className="mt-0.5 text-muted-foreground"
+          />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-foreground">
               {event.nombreLugar || "Lugar a confirmar"}
-            </dd>
-            <dd className="text-neutral-400">{event.ubicacion}</dd>
-            {event.ciudad && <dd className="text-neutral-400">{event.ciudad}</dd>}
+            </p>
+            <p className="truncate text-xs text-muted-foreground">
+              {event.ubicacion}
+              {event.ciudad ? ` · ${event.ciudad}` : ""}
+            </p>
           </div>
+        </div>
+
+        <dl className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-border-subtle/50 pt-2.5 text-xs">
           {cache && (
-            <div>
-              <dt className="atp-label text-neutral-500">Caché ofrecido</dt>
-              <dd className="mt-1 font-bold text-white">{cache}</dd>
+            <div className="flex items-baseline gap-1.5">
+              <dt className="text-subtle-foreground">Caché:</dt>
+              <dd className="atp-mono font-semibold text-foreground">{cache}</dd>
             </div>
           )}
-          <div>
-            <dt className="atp-label text-neutral-500">Convocatoria</dt>
-            <dd className="mt-1 font-bold uppercase text-white">
-              {event.confirmedCount} de {event.cantidadMusicosRequerida} bandas confirmadas
+          <div className="flex items-baseline gap-1.5">
+            <dt className="text-subtle-foreground">Cupos:</dt>
+            <dd className="atp-mono font-semibold text-foreground">
+              {event.confirmedCount}/{event.cantidadMusicosRequerida} bandas
             </dd>
           </div>
         </dl>
 
-        <div className="mt-auto pt-3">
+        <div className="mt-auto space-y-2 pt-3.5">
           <DeferredApplyToEventModal
             eventId={event.id}
             eventTitle={event.titulo}
             projects={projectsWithState}
             disabledReason={disabledReason}
           />
+          <Link
+            href={`/events/${event.id}`}
+            className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-sm border border-border-subtle px-3 text-xs font-semibold text-muted-foreground transition-colors hover:border-border-control hover:text-foreground"
+          >
+            <span>Ver recital</span>
+            <AppIcon icon={ArrowRight} size="sm" />
+          </Link>
         </div>
       </div>
     </article>

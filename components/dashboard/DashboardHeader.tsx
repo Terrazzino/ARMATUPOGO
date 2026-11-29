@@ -1,4 +1,4 @@
-import { RockHandScore } from "@/components/ratings/RockHandRating";
+import { RockStarRating } from "@/components/ratings/RockStarRating";
 
 interface DashboardHeaderProps {
   roleLabel: string;
@@ -48,9 +48,14 @@ export function DashboardHeader({
       >
         <div>
           <span className="atp-label block text-neutral-400">Reputación</span>
-          <RockHandScore
+          <RockStarRating
             score={reputationTotal > 0 ? reputationScore : null}
-            iconSize={26}
+            total={reputationTotal}
+            variant="compact"
+            size={24}
+            showValue
+            showOutOfFive
+            emptyLabel="Sin valoraciones"
             className="mt-1 text-xl font-bold text-neutral-100"
           />
         </div>

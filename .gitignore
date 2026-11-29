@@ -47,3 +47,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# impeccable (local/personal developer config and OS-specific hook wiring)
+.impeccable/config.local.json
+.agents/hooks.json

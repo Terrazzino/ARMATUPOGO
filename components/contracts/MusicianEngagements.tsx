@@ -7,6 +7,8 @@ import { cancelPostulation, completeContract } from "@/app/actions/contracts";
 import { DeferredNegotiationCard } from "@/components/contracts/DeferredNegotiationCard";
 import { DeferredRatingModal } from "@/components/ratings/DeferredRatingModal";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { TabList } from "@/components/shared/Tabs";
+import { formatShortDateEsAr } from "@/lib/formatters";
 import {
   formatAgreedAmount,
   getMusicianContractActionState,
@@ -111,36 +113,18 @@ export function MusicianEngagements({
 
   return (
     <div>
-      <div role="tablist" aria-label="Filtrar fechas y contrataciones" className="mb-5 grid grid-cols-2 border-b border-neutral-800 sm:grid-cols-4">
-        <TabButton
-          active={activeTab === "confirmed"}
-          controls="musician-confirmed-panel"
-          onClick={() => setActiveTab("confirmed")}
-        >
-          Confirmadas <span aria-label={`${groups.confirmed.length} registros`}>({groups.confirmed.length})</span>
-        </TabButton>
-        <TabButton
-          active={activeTab === "pending"}
-          controls="musician-pending-panel"
-          onClick={() => setActiveTab("pending")}
-        >
-          Pendientes <span aria-label={`${groups.pending.length} registros`}>({groups.pending.length})</span>
-        </TabButton>
-        <TabButton
-          active={activeTab === "finished"}
-          controls="musician-finished-panel"
-          onClick={() => setActiveTab("finished")}
-        >
-          Finalizadas <span aria-label={`${groups.finished.length} registros`}>({groups.finished.length})</span>
-        </TabButton>
-        <TabButton
-          active={activeTab === "cancelled"}
-          controls="musician-cancelled-panel"
-          onClick={() => setActiveTab("cancelled")}
-        >
-          Canceladas <span aria-label={`${groups.cancelled.length} registros`}>({groups.cancelled.length})</span>
-        </TabButton>
-      </div>
+      <TabList
+        ariaLabel="Filtrar fechas y contrataciones"
+        idPrefix="musician-engagements"
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        tabs={[
+          { id: "confirmed", label: "Confirmadas", count: groups.confirmed.length, controlsId: "musician-confirmed-panel" },
+          { id: "pending", label: "Pendientes", count: groups.pending.length, controlsId: "musician-pending-panel" },
+          { id: "finished", label: "Finalizadas", count: groups.finished.length, controlsId: "musician-finished-panel" },
+          { id: "cancelled", label: "Canceladas", count: groups.cancelled.length, controlsId: "musician-cancelled-panel" },
+        ]}
+      />
 
       <div
         id={panelId}
@@ -183,35 +167,6 @@ export function MusicianEngagements({
         )}
       </div>
     </div>
-  );
-}
-
-function TabButton({
-  active,
-  controls,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  controls: string;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      role="tab"
-      aria-selected={active}
-      aria-controls={controls}
-      onClick={onClick}
-      className={`min-h-11 min-w-0 border-b-2 px-1 text-[0.7rem] font-bold uppercase tracking-[0.06em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 sm:min-h-10 sm:px-4 sm:text-sm sm:tracking-[0.1em] ${
-        active
-          ? "border-red-600 text-white"
-          : "border-transparent text-neutral-500 hover:text-neutral-200"
-      }`}
-    >
-      {children}
-    </button>
   );
 }
 
@@ -521,11 +476,5 @@ function CancelPostulationAction({ postulationId }: { postulationId: string }) {
 }
 
 function formatDate(date: Date | string) {
-  const parsed = new Date(date);
-  if (Number.isNaN(parsed.getTime())) return null;
-  return parsed.toLocaleDateString("es-AR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  });
+  return formatShortDateEsAr(date) || null;
 }

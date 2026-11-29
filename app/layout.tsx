@@ -23,10 +23,11 @@ const bebasNeue = Bebas_Neue({
   weight: "400",
 });
 
-const barlowCondensed = Barlow_Condensed({
-  variable: "--font-barlow-condensed",
+const barlowCondensedEditorial = Barlow_Condensed({
+  variable: "--font-editorial-display",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "800",
+  style: "italic",
 });
 
 export const metadata: Metadata = {
@@ -43,7 +44,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${geistSans.variable} ${geistMono.variable} ${bebasNeue.variable} ${barlowCondensed.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${bebasNeue.variable} ${barlowCondensedEditorial.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

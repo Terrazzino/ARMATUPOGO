@@ -43,7 +43,7 @@ export function DeferredApplyToEventModal(props: ApplyToEventModalProps) {
         Postular mi banda
       </button>
       {unavailableReason && (
-        <p className="mt-2 text-xs leading-relaxed text-neutral-500">{unavailableReason}</p>
+        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{unavailableReason}</p>
       )}
     </>
   );

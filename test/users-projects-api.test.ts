@@ -304,35 +304,39 @@ describe("API privada de proyectos", () => {
 describe("API pública de proyectos", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("permite buscar sin sesión y filtra siempre por proyectos activos", async () => {
+  it("permite buscar sin sesión, filtra por activos y nunca selecciona cacheAproximado", async () => {
     mocks.projectFindMany.mockResolvedValue([project()]);
 
     const response = await searchProjects(
-      request("http://localhost/api/proyectos/buscar?genero=Rock")
+      request("http://localhost/api/proyectos/buscar?genero=Rock", {
+        headers: { authorization: "Bearer token-irrelevante" },
+      })
     );
 
     expect(response.status).toBe(200);
     expect(mocks.requireAuthenticatedUser).not.toHaveBeenCalled();
-    expect(mocks.projectFindMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: expect.objectContaining({ estaActivo: true }),
-      })
-    );
+    const query = mocks.projectFindMany.mock.calls[0][0];
+    expect(query.where).toMatchObject({ estaActivo: true });
+    expect(query.select).not.toHaveProperty("cacheAproximado");
   });
 
-  it("devuelve el detalle de un proyecto activo", async () => {
+  it("devuelve el detalle público de un proyecto activo sin cacheAproximado incluso con Authorization", async () => {
     const active = project();
     mocks.projectFindFirst.mockResolvedValue(active);
 
     const response = await getPublicProject(
-      request(`http://localhost/api/publico/proyectos/${active.id}`),
+      request(`http://localhost/api/publico/proyectos/${active.id}`, {
+        headers: { authorization: "Bearer token-irrelevante" },
+      }),
       params(active.id)
     );
 
     expect(response.status).toBe(200);
-    expect(mocks.projectFindFirst).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: active.id, estaActivo: true } })
-    );
+    expect(mocks.requireAuthenticatedUser).not.toHaveBeenCalled();
+    const query = mocks.projectFindFirst.mock.calls[0][0];
+    expect(query.where).toEqual({ id: active.id, estaActivo: true });
+    expect(query.select).not.toHaveProperty("cacheAproximado");
+    expect(query.select).toHaveProperty("valoraciones");
   });
 
   it.each(["inactivo", "inexistente"])(

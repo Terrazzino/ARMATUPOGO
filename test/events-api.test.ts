@@ -478,21 +478,47 @@ describe("API pública de eventos", () => {
       estado: "PUBLICADO",
       endsAt: { gt: expect.any(Date) },
     });
+    expect(query.select).not.toHaveProperty("cacheOfrecido");
+    expect(query.select).not.toHaveProperty("cantidadMusicosRequerida");
+    expect(query.select).toHaveProperty("entradas");
   });
 
-  it("devuelve un evento PUBLICADO", async () => {
+  it("excluye caché y capacidad del listado público incluso si llega un header de autorización", async () => {
+    mocks.findMany.mockResolvedValue([]);
+
+    const response = await listPublicEvents(
+      request("http://localhost/api/publico/eventos", {
+        headers: { authorization: "Bearer token-irrelevante" },
+      })
+    );
+
+    expect(response.status).toBe(200);
+    expect(mocks.requireAuthenticatedUser).not.toHaveBeenCalled();
+    const query = mocks.findMany.mock.calls[0][0];
+    expect(query.select).not.toHaveProperty("cacheOfrecido");
+    expect(query.select).not.toHaveProperty("cantidadMusicosRequerida");
+    expect(query.select).toHaveProperty("entradas");
+  });
+
+  it("devuelve un evento PUBLICADO sin caché ni capacidad y preservando entradas públicas", async () => {
     const published = event();
     mocks.findFirst.mockResolvedValue(published);
 
     const response = await getPublicEvent(
-      request(`http://localhost/api/publico/eventos/${published.id}`),
+      request(`http://localhost/api/publico/eventos/${published.id}`, {
+        headers: { authorization: "Bearer token-irrelevante" },
+      }),
       params(published.id)
     );
 
     expect(response.status).toBe(200);
-    expect(mocks.findFirst).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: published.id, estado: "PUBLICADO" } })
-    );
+    expect(mocks.requireAuthenticatedUser).not.toHaveBeenCalled();
+    const query = mocks.findFirst.mock.calls[0][0];
+    expect(query.where).toEqual({ id: published.id, estado: "PUBLICADO" });
+    expect(query.select).not.toHaveProperty("cacheOfrecido");
+    expect(query.select).not.toHaveProperty("cantidadMusicosRequerida");
+    expect(query.select).toHaveProperty("entradas");
+    expect(query.select).toHaveProperty("contrataciones");
   });
 
   it.each(["cancelado/no público", "inexistente"])(

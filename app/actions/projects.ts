@@ -19,11 +19,14 @@ import {
 } from "@/lib/validations/projects";
 import { normalizeError, NotFoundError, ValidationError } from "@/lib/errors";
 import {
+  canViewProjectCache,
+  operationalProjectListSelect,
   projectCreateData,
   projectUpdateData,
   publicProjectListSelect,
   publicProjectWhere,
 } from "@/lib/project-access";
+import type { RolUsuario } from "@/lib/types";
 import { findPublicProjectDetailById } from "@/lib/public-detail-data";
 import { getOwnedProjectImagePath } from "@/lib/project-image";
 import { removeProjectImage, uploadProjectImage } from "@/lib/services/project-image-storage";
@@ -310,7 +313,7 @@ export async function getProjectById(id: string) {
 }
 
 /**
- * Obtiene la lista de proyectos públicos activos para la cartelera / búsqueda
+ * Obtiene la lista estrictamente pública de proyectos activos (sin caché orientativo).
  */
 export async function getPublicProjects(filters?: {
   genre?: string;
@@ -318,15 +321,65 @@ export async function getPublicProjects(filters?: {
   search?: string;
 }) {
   try {
-    const projects = await prisma.proyectoMusical.findMany({
+    return await prisma.proyectoMusical.findMany({
       where: publicProjectWhere(filters),
       orderBy: { creadoEn: "desc" },
       select: publicProjectListSelect,
     });
-
-    return projects;
   } catch (error) {
     console.warn("Could not fetch public projects:", (error as Error).message);
+    return [];
+  }
+}
+
+/**
+ * Obtiene proyectos activos para el directorio `/projects`, exponiendo `cacheAproximado`
+ * únicamente cuando el viewer autenticado es organizador o propietario del proyecto.
+ */
+export async function getDirectoryProjectsForViewer(
+  filters?: {
+    genre?: string;
+    city?: string;
+    search?: string;
+  },
+  viewer?: { id: string; rol: RolUsuario } | null
+) {
+  try {
+    if (!viewer) {
+      const projects = await prisma.proyectoMusical.findMany({
+        where: publicProjectWhere(filters),
+        orderBy: { creadoEn: "desc" },
+        select: publicProjectListSelect,
+      });
+
+      return projects.map((project) => ({
+        ...project,
+        showCache: false as const,
+      }));
+    }
+
+    const projects = await prisma.proyectoMusical.findMany({
+      where: publicProjectWhere(filters),
+      orderBy: { creadoEn: "desc" },
+      select: operationalProjectListSelect,
+    });
+
+    return projects.map((project) => {
+      const { usuarioId, cacheAproximado, ...publicFields } = project;
+      if (canViewProjectCache(viewer, usuarioId)) {
+        return {
+          ...publicFields,
+          cacheAproximado,
+          showCache: true as const,
+        };
+      }
+      return {
+        ...publicFields,
+        showCache: false as const,
+      };
+    });
+  } catch (error) {
+    console.warn("Could not fetch directory projects:", (error as Error).message);
     return [];
   }
 }

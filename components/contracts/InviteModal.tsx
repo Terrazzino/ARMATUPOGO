@@ -1,7 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { inviteProject } from "@/app/actions/contracts";
+import { Button } from "@/components/shared/Button";
+import { FormFeedback } from "@/components/shared/FormField";
+import { Modal } from "@/components/shared/Modal";
+import { formatShortDateEsAr } from "@/lib/formatters";
 
 export interface InviteModalProps {
   projectId: string;
@@ -15,23 +19,36 @@ export interface InviteModalProps {
 }
 
 export function InviteModal({ projectId, projectName, events, initiallyOpen = false }: InviteModalProps) {
+  const formId = useId();
   const [isOpen, setIsOpen] = useState(initiallyOpen);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [selectedEventId, setSelectedEventId] = useState(events[0]?.id || "");
   const [offerAmount, setOfferAmount] = useState<string>("");
   const [message, setMessage] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
   const [feedback, setFeedback] = useState<{ error?: boolean; message: string } | null>(null);
 
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    };
+  }, []);
+
+  const hasSuccess = Boolean(feedback && !feedback.error);
+  const hasUnsavedChanges = !hasSuccess && Boolean(offerAmount.trim() || message.trim());
+
   function closeModal() {
+    if (isLoading) return;
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
     setIsOpen(false);
-    window.requestAnimationFrame(() => triggerRef.current?.focus());
+    setFeedback(null);
   }
 
   async function handleInvite(e: React.FormEvent) {
     e.preventDefault();
     if (!selectedEventId) {
-      setFeedback({ error: true, message: "Debes seleccionar un evento" });
+      setFeedback({ error: true, message: "Debés seleccionar un evento." });
       return;
     }
 
@@ -47,18 +64,19 @@ export function InviteModal({ projectId, projectName, events, initiallyOpen = fa
       setFeedback({ error: true, message: result.message });
     } else {
       setFeedback({ error: false, message: "¡Invitación enviada con éxito! Podrás negociar desde tu panel." });
-      setTimeout(() => {
-        closeModal();
+      closeTimerRef.current = setTimeout(() => {
+        setIsOpen(false);
+        setFeedback(null);
       }, 2000);
     }
   }
 
   if (events.length === 0) {
     return (
-      <div className="border-l-2 border-neutral-700 pl-3 text-sm text-neutral-400">
-        <p className="font-bold text-neutral-200">¿Querés contratar a {projectName}?</p>
+      <div className="border-l-2 border-border-subtle pl-3 text-sm text-muted-foreground">
+        <p className="font-bold text-foreground">¿Querés contratar a {projectName}?</p>
         <p className="mt-1 max-w-xl">
-          Primero debes publicar un evento activo desde tu panel de organizador.
+          Primero debés publicar un evento activo desde tu panel de organizador.
         </p>
         <a
           href="/dashboard/organizer"
@@ -81,115 +99,92 @@ export function InviteModal({ projectId, projectName, events, initiallyOpen = fa
         <span>Invitar a mi evento</span>
       </button>
 
-      {isOpen && (
-        <div className="atp-modal-backdrop">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="invite-modal-title"
-            className="atp-modal"
-          >
-            <div className="mb-5 flex items-start justify-between gap-4 border-b border-neutral-800 pb-4">
-              <div>
-                <p className="atp-kicker">Nueva invitación</p>
-                <h3 id="invite-modal-title" className="atp-heading mt-1 text-3xl">Invitar a {projectName}</h3>
-                <p className="mt-2 text-sm text-neutral-400">Seleccioná el recital al que deseás invitar a esta banda.</p>
-              </div>
-              <button
-                type="button"
-                onClick={closeModal}
-                aria-label="Cerrar invitación"
-                className="atp-button atp-button-ghost min-h-9 shrink-0 px-3 text-xl"
-              >
-                ✕
-              </button>
-            </div>
+      <Modal
+        open={isOpen}
+        onClose={closeModal}
+        eyebrow="Nueva invitación"
+        title={`Invitar a ${projectName}`}
+        subtitle="Seleccioná el recital al que deseás invitar a esta banda."
+        closeLabel="Cerrar invitación"
+        busy={isLoading}
+        dirty={hasUnsavedChanges}
+        returnFocusRef={triggerRef}
+        footer={
+          <>
+            <Button variant="ghost" onClick={closeModal} disabled={isLoading}>
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              form={formId}
+              variant="primary"
+              loading={isLoading}
+              loadingText="Enviando..."
+            >
+              Enviar invitación
+            </Button>
+          </>
+        }
+      >
+        {feedback && (
+          <FormFeedback variant={feedback.error ? "error" : "success"} className="mb-4">
+            {feedback.message}
+          </FormFeedback>
+        )}
 
-            {feedback && (
-              <div
-                role={feedback.error ? "alert" : "status"}
-                className={`atp-feedback mb-4 text-sm ${
-                  feedback.error
-                    ? "atp-feedback-error"
-                    : "atp-feedback-success"
-                }`}
-              >
-                {feedback.message}
-              </div>
-            )}
-
-            <form onSubmit={handleInvite} className="space-y-4">
-              <div>
-                <label htmlFor="invite-event" className="atp-label mb-1.5 block text-neutral-400">
-                  Seleccioná tu evento
-                </label>
-                <select
-                  id="invite-event"
-                  autoFocus
-                  value={selectedEventId}
-                  onChange={(e) => setSelectedEventId(e.target.value)}
-                  disabled={isLoading}
-                  className="atp-field text-sm"
-                >
-                  {events.map((ev) => (
-                    <option key={ev.id} value={ev.id}>
-                      {ev.titulo} ({new Date(ev.startsAt).toLocaleDateString("es-AR")})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="invite-amount" className="atp-label mb-1.5 block text-neutral-400">
-                  Propuesta inicial de caché ($) (opcional)
-                </label>
-                <input
-                  id="invite-amount"
-                  type="number"
-                  placeholder="Ej: 60000"
-                  value={offerAmount}
-                  onChange={(e) => setOfferAmount(e.target.value)}
-                  disabled={isLoading}
-                  min="0"
-                  className="atp-field text-sm"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="invite-message" className="atp-label mb-1.5 block text-neutral-400">
-                  Mensaje o condiciones de la propuesta
-                </label>
-                <textarea
-                  id="invite-message"
-                  placeholder="Hola! Nos gustaría contar con tu proyecto para esta fecha..."
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  disabled={isLoading}
-                  rows={3}
-                  className="atp-field resize-y text-sm"
-                />
-              </div>
-
-              <div className="flex flex-col-reverse gap-2 border-t border-neutral-800 pt-4 sm:flex-row sm:items-center sm:justify-end">
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  className="atp-button atp-button-ghost min-h-10 px-4 text-sm"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  className="atp-button atp-button-primary min-h-10 px-4 text-sm"
-                >
-                  {isLoading ? "Enviando..." : "Enviar invitación"}
-                </button>
-              </div>
-            </form>
+        <form id={formId} onSubmit={handleInvite} className="space-y-4">
+          <div>
+            <label htmlFor="invite-event" className="atp-label mb-1.5 block">
+              Seleccioná tu evento
+            </label>
+            <select
+              id="invite-event"
+              data-modal-autofocus
+              value={selectedEventId}
+              onChange={(e) => setSelectedEventId(e.target.value)}
+              disabled={isLoading}
+              className="atp-field text-sm"
+            >
+              {events.map((ev) => (
+                <option key={ev.id} value={ev.id}>
+                  {ev.titulo} ({formatShortDateEsAr(ev.startsAt)})
+                </option>
+              ))}
+            </select>
           </div>
-        </div>
-      )}
+
+          <div>
+            <label htmlFor="invite-amount" className="atp-label mb-1.5 block">
+              Propuesta inicial de caché ($) (opcional)
+            </label>
+            <input
+              id="invite-amount"
+              type="number"
+              placeholder="Ej: 60000"
+              value={offerAmount}
+              onChange={(e) => setOfferAmount(e.target.value)}
+              disabled={isLoading}
+              min="0"
+              className="atp-field text-sm"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="invite-message" className="atp-label mb-1.5 block">
+              Mensaje o condiciones de la propuesta
+            </label>
+            <textarea
+              id="invite-message"
+              placeholder="Hola! Nos gustaría contar con tu proyecto para esta fecha..."
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              disabled={isLoading}
+              rows={3}
+              className="atp-field resize-y text-sm"
+            />
+          </div>
+        </form>
+      </Modal>
     </>
   );
 }

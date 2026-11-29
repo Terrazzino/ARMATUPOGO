@@ -2131,11 +2131,13 @@ No requiere autenticación.
 | `GET` | `/api/publico/eventos/:eventoId` | Detalle público |
 | `GET` | `/api/publico/proyectos/:proyectoId` | Perfil público de proyecto |
 
-Los endpoints públicos nunca devolverán:
+Los endpoints públicos nunca devolverán (incluso si la solicitud incluye una sesión autenticada):
 
 - ofertas;
 - negociaciones;
 - postulaciones;
+- `cacheOfrecido`, `cantidadMusicosRequerida` ni condiciones operativas privadas de contratación de eventos (visibles únicamente para músicos autenticados y el organizador propietario mediante flujos autorizados);
+- `cacheAproximado` de proyectos musicales en endpoints públicos (`/api/proyectos/buscar` y `/api/publico/proyectos/:proyectoId`), reservado exclusivamente al propietario del proyecto y a organizadores autenticados;
 - datos privados;
 - tokens;
 - credenciales.

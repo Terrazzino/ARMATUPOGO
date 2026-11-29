@@ -33,6 +33,10 @@ export const privateEventInclude = {
   entradas: generalTicketArgs,
 } satisfies Prisma.EventoInclude;
 
+/**
+ * Proyección estrictamente pública para la cartelera.
+ * Nunca incluye `cacheOfrecido`, `cantidadMusicosRequerida` ni datos operativos privados.
+ */
 export const publicEventListSelect = {
   id: true,
   titulo: true,
@@ -42,8 +46,6 @@ export const publicEventListSelect = {
   ubicacion: true,
   nombreLugar: true,
   ciudad: true,
-  cantidadMusicosRequerida: true,
-  cacheOfrecido: true,
   estado: true,
   bannerUrl: true,
   organizador: {
@@ -132,6 +134,10 @@ export const musicianEventListSelect = {
   },
 } satisfies Prisma.EventoSelect;
 
+/**
+ * Proyección estrictamente pública para el detalle de recital.
+ * Nunca incluye `cacheOfrecido`, `cantidadMusicosRequerida` ni condiciones privadas de contratación.
+ */
 export const publicEventDetailSelect = {
   ...publicEventListSelect,
   contrataciones: {
@@ -163,6 +169,16 @@ export const publicEventDetailSelect = {
       esGratuita: true,
     },
   },
+} satisfies Prisma.EventoSelect;
+
+/**
+ * Proyección interna con datos operativos (caché ofrecido y cupos requeridos).
+ * Uso exclusivo en servidor; nunca debe exponerse sin filtrar por rol y propiedad.
+ */
+export const operationalEventDetailSelect = {
+  ...publicEventDetailSelect,
+  cantidadMusicosRequerida: true,
+  cacheOfrecido: true,
 } satisfies Prisma.EventoSelect;
 
 export function publicEventListWhere(
