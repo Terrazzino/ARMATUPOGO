@@ -24,6 +24,7 @@ interface AuthShellProps {
   children: React.ReactNode;
   size?: "default" | "wide";
   variant?: "legacy" | "editorial";
+  mobileHeroDensity?: "default" | "compact";
   editorialPanel?: AuthEditorialPanelProps;
   regionalFooter?: string;
   backHref?: string;
@@ -166,16 +167,26 @@ export function AuthShell({
   children,
   size = "default",
   variant = "legacy",
+  mobileHeroDensity = "default",
   editorialPanel,
   regionalFooter = "Rosario · Escena independiente",
   backHref = "/",
   backLabel = "Volver al inicio",
 }: AuthShellProps) {
   if (variant === "editorial" && editorialPanel) {
-    const formColumnWidth = size === "wide" ? "max-w-[30rem]" : "max-w-[25rem]";
+    const gridColumns =
+      size === "wide"
+        ? "lg:grid-cols-[50fr_50fr] xl:grid-cols-[52fr_48fr]"
+        : "lg:grid-cols-[55fr_45fr]";
+    const formColumnWidth = size === "wide" ? "max-w-[34rem]" : "max-w-[25rem]";
+    const mobileHeroHeight =
+      mobileHeroDensity === "compact"
+        ? "h-[clamp(9rem,22dvh,12.5rem)]"
+        : "h-[clamp(11.5rem,31dvh,17.25rem)]";
+    const headerSpacing = size === "wide" ? "mb-5 sm:mb-6" : "mb-6 sm:mb-7 lg:mb-8";
 
     return (
-      <div className="min-h-dvh w-full bg-canvas text-foreground lg:grid lg:grid-cols-[55fr_45fr]">
+      <div className={`min-h-dvh w-full bg-canvas text-foreground lg:grid ${gridColumns}`}>
         {/* Panel editorial fotográfico izquierdo (desktop y laptop) */}
         <aside
           aria-label="Identidad editorial de Arma tu pogo"
@@ -273,7 +284,7 @@ export function AuthShell({
         {/* Columna principal (en mobile/tablet: hero fotográfico continuo + rasgado + formulario + cierre regional; en desktop: panel derecho limpio) */}
         <main className="home-editorial-surface relative flex min-h-dvh flex-col overflow-x-clip bg-canvas lg:justify-between lg:border-l lg:border-border-subtle/50 lg:px-10 lg:py-8 xl:px-14">
           {/* Hero fotográfico fluido + header superpuesto + transición de papel rasgado (solo mobile/tablet <lg) */}
-          <div className="relative h-[clamp(11.5rem,31dvh,17.25rem)] w-full shrink-0 lg:hidden">
+          <div className={`relative ${mobileHeroHeight} w-full shrink-0 lg:hidden`}>
             {/* Fibra crema orgánica subyacente al corte de la fotografía (sin bloque sólido debajo) */}
             <TornPaperFiberEdge />
 
@@ -352,7 +363,7 @@ export function AuthShell({
               aria-labelledby="auth-title"
               className={`mx-auto w-full ${formColumnWidth}`}
             >
-              <header className="mb-6 sm:mb-7 lg:mb-8">
+              <header className={headerSpacing}>
                 <p className="text-[0.7rem] font-semibold tracking-[0.2em] text-signal-red uppercase sm:text-xs">
                   {eyebrow}
                 </p>
