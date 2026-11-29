@@ -8,11 +8,35 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { loginSchema } from "@/lib/validations/auth";
+import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
+import { useForm, type FieldErrors, type Resolver } from "react-hook-form";
 import { loginUser } from "@/app/actions/auth";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import type { LoginInput } from "@/lib/validations/auth";
+import { Button } from "@/components/shared/Button";
+import {
+  FormFeedback,
+  FormField,
+  getFieldDescribedBy,
+  Input,
+} from "@/components/shared/FormField";
+import { AppIcon } from "@/components/shared/Icon";
+import { loginSchema, type LoginInput } from "@/lib/validations/auth";
+
+const loginResolver: Resolver<LoginInput> = async (values) => {
+  const parsed = loginSchema.safeParse(values);
+  if (parsed.success) {
+    return { values: parsed.data, errors: {} };
+  }
+
+  const fieldErrors: FieldErrors<LoginInput> = {};
+  for (const issue of parsed.error.issues) {
+    const field = issue.path[0] as keyof LoginInput | undefined;
+    if (field && !fieldErrors[field]) {
+      fieldErrors[field] = { type: issue.code, message: issue.message };
+    }
+  }
+
+  return { values: {}, errors: fieldErrors };
+};
 
 interface LoginFormProps {
   registered?: boolean;
@@ -25,6 +49,7 @@ export function LoginForm({
 }: LoginFormProps) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
   const {
@@ -32,7 +57,7 @@ export function LoginForm({
     handleSubmit,
     formState: { errors },
   } = useForm<LoginInput>({
-    resolver: zodResolver(loginSchema),
+    resolver: loginResolver,
   });
 
   async function onSubmit(data: LoginInput) {
@@ -52,90 +77,109 @@ export function LoginForm({
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
       {registered && !emailConfirmationPending && (
-        <div className="atp-feedback atp-feedback-success" role="status">
-          <p>Registro exitoso! Por favor inicia sesión.</p>
-        </div>
+        <FormFeedback variant="success">
+          <p>¡Registro exitoso! Ingresá con tu cuenta para empezar.</p>
+        </FormFeedback>
       )}
 
       {emailConfirmationPending && (
-        <div className="atp-feedback" role="status">
-          <p>Tu cuenta fue creada. Revisa tu correo y confirma tu email antes de iniciar sesión.</p>
-        </div>
+        <FormFeedback variant="info">
+          <p>
+            Tu cuenta fue creada. Revisá tu correo y confirmá tu email antes de
+            iniciar sesión.
+          </p>
+        </FormFeedback>
       )}
 
-      <div>
-        <label htmlFor="email" className="atp-label mb-2 block">
-          Email
-        </label>
-        <input
-          {...register("email")}
-          type="email"
-          id="email"
-          placeholder="tu@email.com"
-          autoComplete="email"
-          aria-invalid={Boolean(errors.email)}
-          aria-describedby={errors.email ? "login-email-error" : undefined}
-          className="atp-field"
-          disabled={isLoading}
-        />
-        {errors.email && (
-          <p id="login-email-error" className="mt-1.5 text-sm font-medium text-red-300">
-            {errors.email.message}
-          </p>
-        )}
-      </div>
+      <FormField id="email" label="Email" error={errors.email?.message}>
+        <div className="relative flex items-center">
+          <AppIcon
+            icon={Mail}
+            size="sm"
+            className="pointer-events-none absolute left-3.5 text-subtle-foreground"
+          />
+          <Input
+            {...register("email")}
+            type="email"
+            id="email"
+            placeholder="tu@email.com"
+            autoComplete="email"
+            inputMode="email"
+            hasError={Boolean(errors.email)}
+            aria-describedby={getFieldDescribedBy("email", {
+              hasError: Boolean(errors.email),
+            })}
+            disabled={isLoading}
+            className="pl-11"
+          />
+        </div>
+      </FormField>
 
-      <div>
-        <label
-          htmlFor="password"
-          className="atp-label mb-2 block"
-        >
-          Contraseña
-        </label>
-        <input
-          {...register("password")}
-          type="password"
-          id="password"
-          placeholder="••••••••"
-          autoComplete="current-password"
-          aria-invalid={Boolean(errors.password)}
-          aria-describedby={errors.password ? "login-password-error" : undefined}
-          className="atp-field"
-          disabled={isLoading}
-        />
-        {errors.password && (
-          <p id="login-password-error" className="mt-1.5 text-sm font-medium text-red-300">
-            {errors.password.message}
-          </p>
-        )}
-      </div>
+      <FormField id="password" label="Contraseña" error={errors.password?.message}>
+        <div className="relative flex items-center">
+          <AppIcon
+            icon={Lock}
+            size="sm"
+            className="pointer-events-none absolute left-3.5 text-subtle-foreground"
+          />
+          <Input
+            {...register("password")}
+            type={showPassword ? "text" : "password"}
+            id="password"
+            placeholder="••••••••"
+            autoComplete="current-password"
+            hasError={Boolean(errors.password)}
+            aria-describedby={getFieldDescribedBy("password", {
+              hasError: Boolean(errors.password),
+            })}
+            disabled={isLoading}
+            className="pl-11 pr-12"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((prev) => !prev)}
+            disabled={isLoading}
+            aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+            aria-pressed={showPassword}
+            className="absolute right-1 inline-flex min-h-10 min-w-10 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <AppIcon icon={showPassword ? EyeOff : Eye} size="sm" />
+          </button>
+        </div>
+      </FormField>
 
       {serverError && (
-        <div className="atp-feedback atp-feedback-error" role="alert">
+        <FormFeedback variant="error">
           <p>{serverError}</p>
-        </div>
+        </FormFeedback>
       )}
 
-      <button
-        type="submit"
-        disabled={isLoading}
-        aria-busy={isLoading}
-        className="atp-button atp-button-primary w-full uppercase tracking-wider"
-      >
-        {isLoading ? "Iniciando sesión..." : "Iniciar sesión"}
-      </button>
+      <div className="pt-1">
+        <Button
+          type="submit"
+          variant="primary"
+          fullWidth
+          loading={isLoading}
+          loadingText="Iniciando sesión..."
+          rightIcon={isLoading ? undefined : <AppIcon icon={ArrowRight} size="sm" />}
+          className="min-h-12 text-[0.9375rem] font-bold"
+        >
+          Iniciar sesión
+        </Button>
+      </div>
 
-      <p className="border-t border-neutral-800 pt-4 text-center text-sm text-neutral-400">
-        ¿No tienes cuenta?{" "}
+      <div className="pt-4 text-center text-sm text-muted-foreground">
+        <p className="leading-snug">¿Todavía no tenés cuenta?</p>
         <Link
           href="/auth/register"
-          className="font-bold text-red-400 underline-offset-4 hover:text-red-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+          className="-mt-1 inline-flex min-h-10 items-center gap-1.5 font-semibold text-signal-red underline-offset-4 transition-colors hover:text-signal-red-hover hover:underline"
         >
-          Regístrate aquí
+          <span>Sumate al pogo</span>
+          <AppIcon icon={ArrowRight} size="sm" />
         </Link>
-      </p>
+      </div>
     </form>
   );
 }
