@@ -27,6 +27,7 @@ export interface ModalProps {
   title: string;
   eyebrow?: string;
   subtitle?: string;
+  headerMeta?: ReactNode;
   closeLabel?: string;
   size?: ModalSize;
   /** Bloquea Escape, click en backdrop y botón cerrar mientras hay una operación en curso. */
@@ -61,6 +62,7 @@ export function Modal({
   title,
   eyebrow,
   subtitle,
+  headerMeta,
   closeLabel = "Cerrar diálogo",
   size = "md",
   busy = false,
@@ -181,9 +183,10 @@ export function Modal({
         <header className="flex shrink-0 items-start justify-between gap-4 border-b border-border-subtle px-5 py-4 sm:px-6">
           <div className="min-w-0">
             {eyebrow && <p className="atp-kicker mb-1">{eyebrow}</p>}
-            <h2 id={titleId} className="atp-heading text-2xl sm:text-[1.75rem]">
+            <h2 id={titleId} className="atp-heading break-words text-2xl sm:text-[1.85rem]">
               {title}
             </h2>
+            {headerMeta && <div className="mt-2">{headerMeta}</div>}
             {subtitle && (
               <p id={subtitleId} className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                 {subtitle}

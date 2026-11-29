@@ -38,6 +38,7 @@ interface EventCardProps {
         id: string;
         nombre: string;
         genero: string;
+        imagenUrl?: string | null;
         spotifyUrl?: string | null;
         youtubeUrl?: string | null;
         instagramUrl?: string | null;
@@ -87,6 +88,7 @@ function getLineup(event: EventCardProps["event"]): LineupProject[] {
     id: proyectoMusical.id,
     nombre: proyectoMusical.nombre,
     genero: proyectoMusical.genero,
+    imagenUrl: proyectoMusical.imagenUrl ?? null,
     links: [
       externalLink("Instagram", proyectoMusical.instagramUrl),
       externalLink("Spotify", proyectoMusical.spotifyUrl),
@@ -229,7 +231,14 @@ export function EventCard({
 
           <div>
             <EventLineupModal
+              eventId={event.id}
               eventTitle={event.titulo}
+              eventDateLabel={`${editorialDate} · ${time} HS`}
+              eventVenueLabel={
+                event.nombreLugar
+                  ? `${event.nombreLugar}${event.ciudad ? ` · ${event.ciudad}` : ""}`
+                  : event.ciudad || event.ubicacion
+              }
               projects={lineup}
               variant="editorial"
             />
@@ -308,7 +317,14 @@ export function EventCard({
 
           <div className="mt-2">
             <EventLineupModal
+              eventId={event.id}
               eventTitle={event.titulo}
+              eventDateLabel={`${editorialDate} · ${time} HS`}
+              eventVenueLabel={
+                event.nombreLugar
+                  ? `${event.nombreLugar}${event.ciudad ? ` · ${event.ciudad}` : ""}`
+                  : event.ciudad || event.ubicacion
+              }
               projects={lineup}
               variant="editorial"
             />
@@ -394,7 +410,17 @@ export function EventCard({
         </dl>
 
         <div className="mt-auto flex flex-col gap-2 pt-3 sm:flex-row">
-          <EventLineupModal eventTitle={event.titulo} projects={lineup} />
+          <EventLineupModal
+            eventId={event.id}
+            eventTitle={event.titulo}
+            eventDateLabel={`${fullDate} · ${time} hs`}
+            eventVenueLabel={
+              event.nombreLugar
+                ? `${event.nombreLugar}${event.ciudad ? ` · ${event.ciudad}` : ""}`
+                : event.ciudad || event.ubicacion
+            }
+            projects={lineup}
+          />
           <button
             type="button"
             disabled

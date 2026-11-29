@@ -95,6 +95,7 @@ export const publicEventCardSelect = {
           id: true,
           nombre: true,
           genero: true,
+          imagenUrl: true,
           spotifyUrl: true,
           youtubeUrl: true,
           instagramUrl: true,

@@ -592,7 +592,10 @@ describe("Server Actions de eventos", () => {
     });
     expect(select).not.toHaveProperty("descripcion");
     expect(select).not.toHaveProperty("organizador");
-    expect(select.contrataciones.select.proyectoMusical.select).not.toHaveProperty("imagenUrl");
+    expect(select).not.toHaveProperty("cacheOfrecido");
+    expect(select).not.toHaveProperty("cantidadMusicosRequerida");
+    expect(select.contrataciones.select.proyectoMusical.select).toHaveProperty("imagenUrl", true);
+    expect(select.contrataciones.select.proyectoMusical.select).not.toHaveProperty("cacheAproximado");
   });
 
   it("limita una página inexistente a la última página disponible", async () => {

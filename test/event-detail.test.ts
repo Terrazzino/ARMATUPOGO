@@ -9,6 +9,7 @@ import {
   hasEventFlyer,
 } from "@/lib/event-detail";
 import { buildEventDetailForViewer } from "@/lib/public-detail-data";
+import { publicEventCardSelect } from "@/lib/event-access";
 
 describe("detalle de eventos", () => {
   const now = new Date("2026-10-21T18:00:00.000Z");
@@ -188,6 +189,23 @@ describe("detalle de eventos", () => {
         cuposDisponibles: 2,
         applicationDisabledReason: undefined,
       });
+    });
+  });
+
+  describe("proyección pública de tarjetas (publicEventCardSelect)", () => {
+    it("incluye imagenUrl de proyectos confirmados y excluye datos económicos u operativos privados", () => {
+      const eventKeys = Object.keys(publicEventCardSelect);
+      expect(eventKeys).not.toContain("cacheOfrecido");
+      expect(eventKeys).not.toContain("cantidadMusicosRequerida");
+      expect(eventKeys).not.toContain("organizadorId");
+
+      const contractSelect = publicEventCardSelect.contrataciones.select;
+      expect(Object.keys(contractSelect)).not.toContain("montoPactado");
+
+      const projectSelect = contractSelect.proyectoMusical.select;
+      expect(projectSelect.imagenUrl).toBe(true);
+      expect(Object.keys(projectSelect)).not.toContain("cacheAproximado");
+      expect(Object.keys(projectSelect)).not.toContain("usuarioId");
     });
   });
 });
