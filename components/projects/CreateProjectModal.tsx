@@ -3,7 +3,11 @@
 import { useId, useState, type ReactNode } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { proyectoMusicalSchema, type ProyectoMusicalInput } from "@/lib/validations/projects";
+import {
+  proyectoMusicalSchema,
+  type ProyectoMusicalFormInput,
+  type ProyectoMusicalInput,
+} from "@/lib/validations/projects";
 import { createProject, updateProject } from "@/app/actions/projects";
 import { Button } from "@/components/shared/Button";
 import { FormFeedback } from "@/components/shared/FormField";
@@ -43,7 +47,7 @@ function ProjectModal({ mode, project, initiallyOpen = false }: { mode: "create"
     reset,
     control,
     formState: { errors, isDirty },
-  } = useForm<ProyectoMusicalInput>({
+  } = useForm<ProyectoMusicalFormInput, unknown, ProyectoMusicalInput>({
     resolver: zodResolver(proyectoMusicalSchema),
     defaultValues: defaults,
   });

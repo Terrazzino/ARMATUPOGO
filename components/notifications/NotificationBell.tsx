@@ -2,12 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Bell } from "lucide-react";
 import {
   getMyNotifications,
   getUnreadCount,
   markAllAsRead,
   markAsRead,
 } from "@/app/actions/notifications";
+import { AppIcon } from "@/components/shared/Icon";
 
 export interface NotificationItem {
   id: string;
@@ -40,7 +42,9 @@ export function NotificationBell() {
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   // Carga inicial de conteo de no leídas
   useEffect(() => {
@@ -64,15 +68,18 @@ export function NotificationBell() {
   // Cargar lista al abrir el dropdown
   const loadNotifications = async () => {
     setLoading(true);
+    setLoadError(false);
     try {
       const res = await getMyNotifications(10);
       if (res.success && res.data) {
         setNotifications(res.data as NotificationItem[]);
         const unread = (res.data as NotificationItem[]).filter((n) => !n.leida).length;
         setUnreadCount(unread);
+      } else {
+        setLoadError(true);
       }
     } catch {
-      // Silenciar errores
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -99,6 +106,7 @@ export function NotificationBell() {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setIsOpen(false);
+        triggerRef.current?.focus();
       }
     }
 
@@ -149,6 +157,7 @@ export function NotificationBell() {
   return (
     <div className="relative" ref={containerRef}>
       <button
+        ref={triggerRef}
         type="button"
         onClick={handleToggle}
         aria-label={
@@ -157,26 +166,13 @@ export function NotificationBell() {
             : "Notificaciones"
         }
         aria-expanded={isOpen}
-        aria-haspopup="true"
-        className="relative inline-flex h-10 w-10 items-center justify-center rounded-md text-neutral-300 transition-colors hover:bg-neutral-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-red-500"
+        aria-haspopup="dialog"
+        className="relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus-ring"
       >
-        <svg
-          className="h-5 w-5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-          />
-        </svg>
+        <AppIcon icon={Bell} size="md" />
 
         {unreadCount > 0 && (
-          <span className="absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white shadow-sm">
+          <span className="absolute top-0.5 right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary-action px-1 text-xs font-bold leading-none text-foreground">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
@@ -186,16 +182,16 @@ export function NotificationBell() {
         <div
           role="dialog"
           aria-label="Panel de notificaciones"
-          className="absolute right-0 mt-2 w-80 sm:w-96 rounded-lg border border-neutral-800 bg-neutral-900 shadow-xl shadow-black/50 z-50 overflow-hidden"
+          className="fixed inset-x-4 top-[4.5rem] z-50 overflow-hidden rounded-sm border border-border-subtle bg-surface-elevated shadow-[var(--shadow-popover)] sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-[min(24rem,calc(100vw-2rem))]"
         >
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-neutral-800 px-4 py-3 bg-neutral-950/60">
-            <h2 className="text-sm font-semibold text-white">Notificaciones</h2>
+          <div className="flex items-center justify-between border-b border-border-subtle bg-surface px-4 py-3">
+            <h2 className="text-sm font-semibold text-foreground">Notificaciones</h2>
             {unreadCount > 0 && (
               <button
                 type="button"
                 onClick={handleMarkAllAsRead}
-                className="text-xs text-red-400 hover:text-red-300 transition-colors font-medium focus:outline-none focus:underline"
+                className="min-h-11 text-xs font-medium text-signal-red transition-colors hover:text-signal-red-hover focus-visible:underline"
               >
                 Marcar todas como leídas
               </button>
@@ -203,13 +199,20 @@ export function NotificationBell() {
           </div>
 
           {/* List */}
-          <div className="max-h-80 overflow-y-auto divide-y divide-neutral-800/60">
+          <div className="max-h-80 divide-y divide-border-subtle overflow-y-auto">
             {loading && notifications.length === 0 ? (
-              <div className="py-8 text-center text-xs text-neutral-400">
+              <div className="py-8 text-center text-xs text-muted-foreground">
                 Cargando notificaciones...
               </div>
+            ) : loadError ? (
+              <div className="space-y-3 px-4 py-6 text-center">
+                <p className="text-xs text-muted-foreground">No pudimos cargar tus notificaciones.</p>
+                <button type="button" onClick={loadNotifications} className="min-h-11 rounded-sm px-3 text-xs font-semibold text-signal-red hover:bg-surface-hover">
+                  Intentar nuevamente
+                </button>
+              </div>
             ) : notifications.length === 0 ? (
-              <div className="py-8 text-center text-xs text-neutral-400">
+              <div className="py-8 text-center text-xs text-muted-foreground">
                 No tenés notificaciones
               </div>
             ) : (
@@ -218,28 +221,28 @@ export function NotificationBell() {
                   key={notif.id}
                   type="button"
                   onClick={() => handleNotificationClick(notif)}
-                  className={`w-full text-left p-3.5 transition-colors flex items-start gap-3 hover:bg-neutral-800/60 focus:outline-none focus:bg-neutral-800/60 ${
-                    notif.leida ? "bg-transparent text-neutral-300" : "bg-neutral-800/30 text-white"
+                  className={`flex min-h-11 w-full items-start gap-3 p-3.5 text-left transition-colors hover:bg-surface-hover focus-visible:bg-surface-hover ${
+                    notif.leida ? "bg-transparent text-muted-foreground" : "bg-surface text-foreground"
                   }`}
                 >
                   <div className="pt-1 shrink-0">
                     <span
                       className={`block h-2 w-2 rounded-full ${
-                        notif.leida ? "bg-transparent" : "bg-red-500 ring-2 ring-red-500/20"
+                        notif.leida ? "bg-transparent" : "bg-signal-red"
                       }`}
                       aria-hidden="true"
                     />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-2">
-                      <p className={`text-xs font-semibold truncate ${notif.leida ? "text-neutral-300" : "text-white"}`}>
+                      <p className={`truncate text-xs font-semibold ${notif.leida ? "text-muted-foreground" : "text-foreground"}`}>
                         {notif.titulo}
                       </p>
-                      <span className="text-[10px] text-neutral-400 shrink-0">
+                      <span className="shrink-0 text-xs text-muted-foreground">
                         {formatRelativeTime(notif.creadoEn)}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-neutral-400 line-clamp-2 leading-relaxed">
+                    <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                       {notif.mensaje}
                     </p>
                   </div>

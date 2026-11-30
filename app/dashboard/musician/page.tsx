@@ -4,8 +4,7 @@ import { getAuthenticatedUserForRender as getCurrentUser } from "@/lib/auth-rend
 import { getMyProjects } from "@/app/actions/projects";
 import { getMyContracts, getMyPendingPostulations } from "@/app/actions/contracts";
 import { getUserReputation } from "@/app/actions/ratings";
-import { Navbar } from "@/components/shared/Navbar";
-import { Footer } from "@/components/shared/Footer";
+import { AuthenticatedShell } from "@/components/workspace/AuthenticatedShell";
 import { AppIcon } from "@/components/shared/Icon";
 import { ProjectCard } from "@/components/projects/ProjectCard";
 import { DeferredCreateProjectModal } from "@/components/projects/DeferredCreateProjectModal";
@@ -38,9 +37,10 @@ export default async function MusicianDashboardPage() {
   ]);
 
   return (
-    <div className="atp-page flex min-h-screen flex-col">
-      <Navbar variant="dashboard" />
-
+    <AuthenticatedShell
+      role={user.rol}
+      user={{ name: `${user.nombre} ${user.apellido}`, email: user.email }}
+    >
       <main className="atp-container w-full flex-1 space-y-7 py-6 sm:space-y-8 sm:py-8">
         <DashboardHeader
           roleLabel="Panel de músico"
@@ -52,7 +52,7 @@ export default async function MusicianDashboardPage() {
           variant="plain"
         />
 
-        <section className="space-y-4" aria-labelledby="musician-projects-title">
+        <section id="musician-projects" className="scroll-mt-24 space-y-4" aria-labelledby="musician-projects-title">
           <DashboardSectionHeader
             headingId="musician-projects-title"
             title="Mis Proyectos Musicales"
@@ -80,7 +80,7 @@ export default async function MusicianDashboardPage() {
           )}
         </section>
 
-        <section className="space-y-4" aria-labelledby="musician-negotiations-title">
+        <section id="musician-activity" className="scroll-mt-24 space-y-4" aria-labelledby="musician-negotiations-title">
           <DashboardSectionHeader
             headingId="musician-negotiations-title"
             title="Mis Fechas y Contrataciones"
@@ -94,8 +94,6 @@ export default async function MusicianDashboardPage() {
           />
         </section>
       </main>
-
-      <Footer />
-    </div>
+    </AuthenticatedShell>
   );
 }

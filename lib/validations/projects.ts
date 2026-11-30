@@ -59,4 +59,5 @@ export const proyectoMusicalSchema = z.object({
     .default([]),
 }).strict();
 
-export type ProyectoMusicalInput = z.infer<typeof proyectoMusicalSchema>;
+export type ProyectoMusicalFormInput = z.input<typeof proyectoMusicalSchema>;
+export type ProyectoMusicalInput = z.output<typeof proyectoMusicalSchema>;
