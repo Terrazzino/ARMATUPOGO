@@ -78,6 +78,25 @@ export function Modal({
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
 
+  const latestRef = useRef({
+    busy,
+    dirty,
+    confirmingDiscard,
+    onClose,
+    returnFocusRef,
+    returnFocusId,
+  });
+  useEffect(() => {
+    latestRef.current = {
+      busy,
+      dirty,
+      confirmingDiscard,
+      onClose,
+      returnFocusRef,
+      returnFocusId,
+    };
+  });
+
   const requestClose = () => {
     const decision = resolveModalCloseDecision({ busy, dirty, confirmingDiscard });
     if (decision === "block") return;
@@ -93,7 +112,7 @@ export function Modal({
     if (!open) return;
 
     const previousOverflow = document.body.style.overflow;
-    const returnFocusEl = returnFocusRef?.current ?? null;
+    const returnFocusEl = latestRef.current.returnFocusRef?.current ?? null;
     const previouslyFocused = document.activeElement instanceof HTMLElement
       ? document.activeElement
       : null;
@@ -112,14 +131,24 @@ export function Modal({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        const decision = resolveModalCloseDecision({ busy, dirty, confirmingDiscard });
+        const {
+          busy: currentBusy,
+          dirty: currentDirty,
+          confirmingDiscard: currentConfirmingDiscard,
+          onClose: currentOnClose,
+        } = latestRef.current;
+        const decision = resolveModalCloseDecision({
+          busy: currentBusy,
+          dirty: currentDirty,
+          confirmingDiscard: currentConfirmingDiscard,
+        });
         if (decision === "block") return;
         if (decision === "confirm-discard") {
           setConfirmingDiscard(true);
           return;
         }
         setConfirmingDiscard(false);
-        onClose();
+        currentOnClose();
         return;
       }
 
@@ -148,17 +177,18 @@ export function Modal({
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", handleKeyDown);
 
+      const { returnFocusId: currentReturnFocusId } = latestRef.current;
       window.requestAnimationFrame(() => {
         if (returnFocusEl) {
           returnFocusEl.focus();
-        } else if (returnFocusId) {
-          document.getElementById(returnFocusId)?.focus();
+        } else if (currentReturnFocusId) {
+          document.getElementById(currentReturnFocusId)?.focus();
         } else {
           previouslyFocused?.focus();
         }
       });
     };
-  }, [open, busy, dirty, confirmingDiscard, onClose, returnFocusRef, returnFocusId]);
+  }, [open]);
 
   if (!open) return null;
 

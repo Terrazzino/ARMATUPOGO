@@ -94,7 +94,7 @@ export function RockStarRatingSelector({
                       : "border-transparent hover:border-border-subtle hover:bg-surface-hover/50"
               }`}
             >
-              <RockStarIcon size={34} fillRatio={isActive ? 1 : 0} />
+              <RockStarIcon size={34} fillRatio={isActive ? 1 : 0} className="pointer-events-none" />
             </button>
           );
         })}

@@ -38,7 +38,7 @@ export function RockStarIcon({
       aria-hidden={decorative ? "true" : undefined}
       role={decorative ? undefined : "img"}
       aria-label={decorative ? undefined : "Estrella Rock Star"}
-      className={`shrink-0 ${className}`.trim()}
+      className={`${decorative ? "pointer-events-none " : ""}shrink-0 ${className}`.trim()}
     >
       {isPartial && (
         <defs>

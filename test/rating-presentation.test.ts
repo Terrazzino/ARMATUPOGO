@@ -1,4 +1,8 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { RockStarIcon } from "@/components/ratings/RockStarRating";
+import { RockStarRatingSelector } from "@/components/ratings/RockStarRatingSelector";
 import {
   formatRatingScoreEsAr,
   getProjectReputationPresentation,
@@ -105,5 +109,24 @@ describe("presentación de valoraciones", () => {
     expect(getRatingLabel(1)).toBe("Muy mala");
     expect(getRatingLabel(5)).toBe("Excelente");
     expect(getRatingLabel(null)).toBeNull();
+  });
+
+  it("aplica pointer-events-none al SVG decorativo de RockStarIcon y preserva el objetivo de botón en RockStarRatingSelector", () => {
+    const iconHtml = renderToStaticMarkup(createElement(RockStarIcon, { fillRatio: 0 }));
+    expect(iconHtml).toContain("pointer-events-none");
+    expect(iconHtml).toContain('aria-hidden="true"');
+
+    const selectorHtml = renderToStaticMarkup(
+      createElement(RockStarRatingSelector, {
+        value: 5,
+        onChange: () => {},
+        labelledBy: "rating-label",
+      })
+    );
+    expect(selectorHtml).toContain('aria-label="Calificar con 5 de 5 (Excelente)"');
+    expect(selectorHtml).toContain('aria-pressed="true"');
+    expect(selectorHtml).toContain('data-selected="true"');
+    expect(selectorHtml).toContain("5 de 5");
+    expect(selectorHtml).toContain("(seleccionado)");
   });
 });

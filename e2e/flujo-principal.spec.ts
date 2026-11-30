@@ -353,18 +353,24 @@ test.describe("Flujo Principal End-to-End (Clase 13 MDW)", () => {
       name: "Calificar con 5 de 5 (Excelente)",
       exact: true,
     });
-    await expect(fiveStarsButton).toBeVisible();
-    await fiveStarsButton.click();
+    const submitRatingButton = page.getByRole("button", {
+      name: /enviar calificación/i,
+    });
 
-    // Agregar comentario
+    await expect(fiveStarsButton).toBeVisible();
+    await expect(submitRatingButton).toBeDisabled();
+    await fiveStarsButton.click();
+    await expect(fiveStarsButton).toHaveAttribute("aria-pressed", "true");
+    await expect(submitRatingButton).toBeEnabled();
+
+    // Agregar comentario y confirmar que la puntuación y el envío siguen activos
     await page
       .locator("#rating-comment")
       .fill("Excelente banda, muy profesionales y puntuales.");
+    await expect(fiveStarsButton).toHaveAttribute("aria-pressed", "true");
+    await expect(submitRatingButton).toBeEnabled();
 
     // Enviar calificación
-    const submitRatingButton = page.getByRole("button", {
-      name: "Enviar Calificación",
-    });
     await submitRatingButton.click();
 
     // Confirmar que la acción concluyó y el estado se actualizó a "Ya calificado"
