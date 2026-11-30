@@ -85,8 +85,8 @@ export function WorkspaceHeader({ role, user, sectionTitle }: WorkspaceHeaderPro
             className="h-8 w-8 object-contain"
             priority
           />
-          <span className="font-display text-[1.2rem] leading-none tracking-[0.04em] uppercase">
-            Arma tu <span className="text-brand-red">pogo</span>
+          <span className="font-display text-[1.2rem] leading-none tracking-[0.04em] text-foreground uppercase">
+            Arma tu pogo
           </span>
         </Link>
 
@@ -98,10 +98,10 @@ export function WorkspaceHeader({ role, user, sectionTitle }: WorkspaceHeaderPro
           </p>
         </div>
 
-        {/* Right actions: notifications + account */}
+        {/* Right actions: notifications (always) + account menu (mobile/tablet only, avoiding duplication with desktop sidebar) */}
         <div className="flex items-center gap-1.5 sm:gap-2">
           <NotificationBell />
-          <div className="relative" ref={containerRef}>
+          <div className="relative lg:hidden" ref={containerRef}>
             <button
               ref={triggerRef}
               type="button"
@@ -109,12 +109,9 @@ export function WorkspaceHeader({ role, user, sectionTitle }: WorkspaceHeaderPro
               aria-expanded={open}
               aria-haspopup="menu"
               aria-label="Abrir acciones de cuenta"
-              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-sm px-2 text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-sm px-2 text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <AppIcon icon={UserRound} size="md" />
-              <span className="hidden max-w-40 truncate text-sm font-medium text-foreground lg:inline">
-                {user.name}
-              </span>
               <AppIcon
                 icon={ChevronDown}
                 size="sm"

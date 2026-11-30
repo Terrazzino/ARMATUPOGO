@@ -117,8 +117,8 @@ export function WorkspaceNavigation({ role, user }: WorkspaceNavigationProps) {
               priority
             />
             <span aria-hidden="true" className="h-6 w-px bg-border-subtle/80" />
-            <span className="font-display text-[1.35rem] leading-none tracking-[0.045em] uppercase">
-              Arma tu <span className="text-brand-red transition-colors group-hover:text-signal-red">pogo</span>
+            <span className="font-display text-[1.35rem] leading-none tracking-[0.045em] text-foreground uppercase">
+              Arma tu pogo
             </span>
           </Link>
           <p className="mt-3 pl-0.5 text-[0.6875rem] font-semibold tracking-[0.18em] text-subtle-foreground uppercase">
@@ -169,12 +169,12 @@ export function WorkspaceNavigation({ role, user }: WorkspaceNavigationProps) {
           className="pointer-events-none relative mt-auto flex flex-1 items-end justify-center overflow-hidden px-6 pb-3 select-none"
         >
           <div
-            className="relative h-32 w-32 opacity-[0.07] grayscale"
+            className="relative h-36 w-36 opacity-[0.13] grayscale"
             style={{
               WebkitMaskImage:
-                "linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.45) 60%, transparent 100%)",
+                "linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.5) 62%, transparent 100%)",
               maskImage:
-                "linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.45) 60%, transparent 100%)",
+                "linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.5) 62%, transparent 100%)",
             }}
           >
             <Image
@@ -221,12 +221,12 @@ export function WorkspaceNavigation({ role, user }: WorkspaceNavigationProps) {
               aria-current={active ? "page" : undefined}
               className={`relative flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 px-1 text-[0.7rem] transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring ${
                 active
-                  ? "bg-danger-bg/65 font-semibold text-foreground"
-                  : "font-medium text-[#C5C1BA] hover:text-foreground"
+                  ? "font-semibold text-foreground"
+                  : "font-medium text-[#B8B4AD] hover:text-foreground"
               }`}
             >
               {active && (
-                <span aria-hidden="true" className="absolute inset-x-3 top-0 h-0.5 bg-brand-red" />
+                <span aria-hidden="true" className="absolute inset-x-5 top-0 h-0.5 rounded-b-xs bg-brand-red" />
               )}
               <AppIcon
                 icon={icons[item.id]}

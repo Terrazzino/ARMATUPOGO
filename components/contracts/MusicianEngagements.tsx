@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { cancelPostulation, completeContract } from "@/app/actions/contracts";
@@ -9,6 +9,7 @@ import { DeferredRatingModal } from "@/components/ratings/DeferredRatingModal";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { TabList } from "@/components/shared/Tabs";
 import { formatShortDateEsAr } from "@/lib/formatters";
+import { MUSICIAN_ENGAGEMENTS_TAB_EVENT } from "@/lib/musician-dashboard-overview";
 import {
   formatAgreedAmount,
   getMusicianContractActionState,
@@ -101,6 +102,22 @@ export function MusicianEngagements({
   currentUserId,
 }: MusicianEngagementsProps) {
   const [activeTab, setActiveTab] = useState<Tab>("confirmed");
+
+  useEffect(() => {
+    const handleTabRequest = (event: Event) => {
+      const requestedTab = (event as CustomEvent<string>).detail;
+      if (
+        requestedTab === "confirmed" ||
+        requestedTab === "pending" ||
+        requestedTab === "finished" ||
+        requestedTab === "cancelled"
+      ) {
+        setActiveTab(requestedTab);
+      }
+    };
+    window.addEventListener(MUSICIAN_ENGAGEMENTS_TAB_EVENT, handleTabRequest);
+    return () => window.removeEventListener(MUSICIAN_ENGAGEMENTS_TAB_EVENT, handleTabRequest);
+  }, []);
   const groups = groupMusicianEngagements(contracts, postulations);
   const rows = groups[activeTab];
   const panelId = `musician-${activeTab}-panel`;

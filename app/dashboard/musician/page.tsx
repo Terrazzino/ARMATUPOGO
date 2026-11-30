@@ -9,9 +9,10 @@ import { AppIcon } from "@/components/shared/Icon";
 import { ProjectCard } from "@/components/projects/ProjectCard";
 import { DeferredCreateProjectModal } from "@/components/projects/DeferredCreateProjectModal";
 import { MusicianEngagements } from "@/components/contracts/MusicianEngagements";
-import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import { MusicianDashboardOverview } from "@/components/dashboard/MusicianDashboardOverview";
 import { DashboardSectionHeader } from "@/components/dashboard/DashboardSectionHeader";
 import { DashboardEmptyState } from "@/components/dashboard/DashboardEmptyState";
+import { buildMusicianDashboardOverview } from "@/lib/musician-dashboard-overview";
 
 export const metadata = {
   title: "Panel de Músico - Arma tu pogo",
@@ -36,23 +37,30 @@ export default async function MusicianDashboardPage() {
     getUserReputation(user.id),
   ]);
 
+  const overview = buildMusicianDashboardOverview({
+    projects,
+    contracts,
+    postulations,
+    reputation,
+    currentUserId: user.id,
+  });
+
   return (
     <AuthenticatedShell
       role={user.rol}
       user={{ name: `${user.nombre} ${user.apellido}`, email: user.email }}
     >
-      <main className="atp-workspace-container w-full flex-1 space-y-7 py-6 sm:space-y-8 sm:py-8">
-        <DashboardHeader
-          roleLabel="Tu espacio en la escena"
-          name={`${user.nombre} ${user.apellido}`}
-          email={user.email}
-          resourceSummary={`${projects.length} ${projects.length === 1 ? "proyecto registrado" : "proyectos registrados"}`}
-          reputationScore={reputation.averageScore}
-          reputationTotal={reputation.total}
-          variant="plain"
+      <main className="atp-workspace-container w-full flex-1 space-y-8 py-6 sm:space-y-10 sm:py-8">
+        <MusicianDashboardOverview
+          firstName={user.nombre}
+          overview={overview}
         />
 
-        <section id="musician-projects" className="scroll-mt-20 space-y-4" aria-labelledby="musician-projects-title">
+        <section
+          id="musician-projects"
+          className="scroll-mt-20 space-y-4 border-t border-border-subtle/70 pt-8"
+          aria-labelledby="musician-projects-title"
+        >
           <DashboardSectionHeader
             headingId="musician-projects-title"
             title="Mis Proyectos Musicales"
