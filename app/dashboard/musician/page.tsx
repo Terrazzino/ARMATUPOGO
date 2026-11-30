@@ -41,9 +41,9 @@ export default async function MusicianDashboardPage() {
       role={user.rol}
       user={{ name: `${user.nombre} ${user.apellido}`, email: user.email }}
     >
-      <main className="atp-container w-full flex-1 space-y-7 py-6 sm:space-y-8 sm:py-8">
+      <main className="atp-workspace-container w-full flex-1 space-y-7 py-6 sm:space-y-8 sm:py-8">
         <DashboardHeader
-          roleLabel="Panel de músico"
+          roleLabel="Tu espacio en la escena"
           name={`${user.nombre} ${user.apellido}`}
           email={user.email}
           resourceSummary={`${projects.length} ${projects.length === 1 ? "proyecto registrado" : "proyectos registrados"}`}
@@ -52,7 +52,7 @@ export default async function MusicianDashboardPage() {
           variant="plain"
         />
 
-        <section id="musician-projects" className="scroll-mt-24 space-y-4" aria-labelledby="musician-projects-title">
+        <section id="musician-projects" className="scroll-mt-20 space-y-4" aria-labelledby="musician-projects-title">
           <DashboardSectionHeader
             headingId="musician-projects-title"
             title="Mis Proyectos Musicales"
@@ -80,7 +80,7 @@ export default async function MusicianDashboardPage() {
           )}
         </section>
 
-        <section id="musician-activity" className="scroll-mt-24 space-y-4" aria-labelledby="musician-negotiations-title">
+        <section id="musician-activity" className="scroll-mt-20 space-y-4" aria-labelledby="musician-negotiations-title">
           <DashboardSectionHeader
             headingId="musician-negotiations-title"
             title="Mis Fechas y Contrataciones"

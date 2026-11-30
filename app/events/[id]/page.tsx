@@ -12,6 +12,7 @@ import { Footer } from "@/components/shared/Footer";
 import { AppIcon } from "@/components/shared/Icon";
 import { Navbar } from "@/components/shared/Navbar";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { AuthenticatedShell } from "@/components/workspace/AuthenticatedShell";
 import { getAuthenticatedUserForRender as getCurrentUser } from "@/lib/auth-render";
 import {
   getEventDetailNavigation,
@@ -161,34 +162,37 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
       (!user && acceptsApplications)
   );
 
-  return (
-    <div className="atp-page flex min-h-screen flex-col bg-canvas">
-      <Navbar {...getEventDetailNavigation(user?.rol ?? null)} />
+  const isMusician = user?.rol === "MUSICO";
 
-      <main className="home-editorial-surface relative flex-1 overflow-x-clip">
-        {/* Decoración periférica aprobada solo en desktop amplio */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-4 right-0 hidden h-[22rem] w-[72px] select-none overflow-hidden opacity-75 xl:block"
-          style={{
-            WebkitMaskImage:
-              "linear-gradient(to left, black 0%, black 42%, transparent 94%), linear-gradient(to bottom, transparent 0%, black 16%, black 76%, transparent 100%)",
-            WebkitMaskComposite: "source-in",
-            maskImage:
-              "linear-gradient(to left, black 0%, black 42%, transparent 94%), linear-gradient(to bottom, transparent 0%, black 16%, black 76%, transparent 100%)",
-            maskComposite: "intersect",
-          }}
-        >
-          <Image
-            src="/branding/editorial/editorial-edge.webp"
-            alt=""
-            width={160}
-            height={520}
-            className="h-full w-full scale-x-[-1] object-cover object-left"
-          />
-        </div>
+  const mainContent = (
+    <main className="home-editorial-surface relative flex-1 overflow-x-clip">
+      {/* Decoración periférica aprobada solo en desktop amplio */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-4 right-0 hidden h-[22rem] w-[72px] select-none overflow-hidden opacity-75 xl:block"
+        style={{
+          WebkitMaskImage:
+            "linear-gradient(to left, black 0%, black 42%, transparent 94%), linear-gradient(to bottom, transparent 0%, black 16%, black 76%, transparent 100%)",
+          WebkitMaskComposite: "source-in",
+          maskImage:
+            "linear-gradient(to left, black 0%, black 42%, transparent 94%), linear-gradient(to bottom, transparent 0%, black 16%, black 76%, transparent 100%)",
+          maskComposite: "intersect",
+        }}
+      >
+        <Image
+          src="/branding/editorial/editorial-edge.webp"
+          alt=""
+          width={160}
+          height={520}
+          className="h-full w-full scale-x-[-1] object-cover object-left"
+        />
+      </div>
 
-        <div className="atp-editorial-container relative z-10 py-6 sm:py-8 md:py-10">
+      <div
+        className={`${
+          isMusician ? "atp-workspace-container" : "atp-editorial-container"
+        } relative z-10 py-6 sm:py-8 md:py-10`}
+      >
           {/* 1. Navegación discreta de retorno */}
           <nav aria-label="Volver a la cartelera" className="mb-5 sm:mb-6">
             <Link
@@ -584,7 +588,24 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
           </div>
         </div>
       </main>
+  );
 
+  if (isMusician && user) {
+    return (
+      <AuthenticatedShell
+        role={user.rol}
+        user={{ name: `${user.nombre} ${user.apellido}`, email: user.email }}
+        sectionTitle="Detalle del recital"
+      >
+        {mainContent}
+      </AuthenticatedShell>
+    );
+  }
+
+  return (
+    <div className="atp-page flex min-h-screen flex-col bg-canvas">
+      <Navbar {...getEventDetailNavigation(user?.rol ?? null)} />
+      {mainContent}
       <Footer variant="compact" container="editorial" />
     </div>
   );

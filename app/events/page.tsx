@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { Footer } from "@/components/shared/Footer";
 import { AppIcon } from "@/components/shared/Icon";
 import { Navbar } from "@/components/shared/Navbar";
+import { AuthenticatedShell } from "@/components/workspace/AuthenticatedShell";
 import { getAuthenticatedUserForRender as getCurrentUser } from "@/lib/auth-render";
 
 interface EventsPageProps {
@@ -100,26 +101,32 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
   const totalPages = musicianBoard?.totalPages ?? publicBoard?.totalPages ?? 0;
   const pageItems = getPageItems(currentPage, totalPages);
 
-  return (
-    <div className="atp-page home-editorial-surface flex min-h-screen flex-col text-foreground">
-      <Navbar variant={isMusician ? "dashboard" : "public"} />
+  const mainContent = (
+    <main
+      id="cartelera"
+      className={`relative flex-1 scroll-mt-20 overflow-x-clip text-foreground ${
+        isMusician ? "home-editorial-surface" : ""
+      }`}
+    >
+      {/* Peripheral torn-poster edge on wide desktop */}
+      <div
+        aria-hidden="true"
+        className="home-edge-fade-bottom pointer-events-none absolute right-0 top-0 z-0 hidden h-[26rem] w-10 overflow-hidden xl:block 2xl:w-14"
+      >
+        <Image
+          src="/branding/editorial/editorial-edge.webp"
+          alt=""
+          width={253}
+          height={1400}
+          className="h-full w-full -scale-x-100 object-cover object-left opacity-80"
+        />
+      </div>
 
-      <main id="cartelera" className="relative flex-1 scroll-mt-20 overflow-x-clip">
-        {/* Peripheral torn-poster edge on wide desktop */}
-        <div
-          aria-hidden="true"
-          className="home-edge-fade-bottom pointer-events-none absolute right-0 top-0 z-0 hidden h-[26rem] w-10 overflow-hidden xl:block 2xl:w-14"
-        >
-          <Image
-            src="/branding/editorial/editorial-edge.webp"
-            alt=""
-            width={253}
-            height={1400}
-            className="h-full w-full -scale-x-100 object-cover object-left opacity-80"
-          />
-        </div>
-
-        <div className="atp-editorial-container relative z-10 pb-12 pt-7 sm:pb-14 sm:pt-9 lg:pb-16 lg:pt-10">
+      <div
+        className={`${
+          isMusician ? "atp-workspace-container" : "atp-editorial-container"
+        } relative z-10 pb-12 pt-7 sm:pb-14 sm:pt-9 lg:pb-16 lg:pt-10`}
+      >
           {/* Compact Editorial Header */}
           <header className="mb-6 sm:mb-7">
             <p className="text-xs font-semibold tracking-[0.22em] text-signal-red uppercase">
@@ -285,7 +292,24 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
           )}
         </div>
       </main>
+  );
 
+  if (isMusician && user) {
+    return (
+      <AuthenticatedShell
+        role={user.rol}
+        user={{ name: `${user.nombre} ${user.apellido}`, email: user.email }}
+        sectionTitle="Buscar fechas"
+      >
+        {mainContent}
+      </AuthenticatedShell>
+    );
+  }
+
+  return (
+    <div className="atp-page home-editorial-surface flex min-h-screen flex-col text-foreground">
+      <Navbar variant="public" />
+      {mainContent}
       <Footer variant="compact" container="editorial" />
     </div>
   );

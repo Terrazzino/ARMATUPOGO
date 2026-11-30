@@ -1,15 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CalendarSearch, FolderKanban, LayoutDashboard, ListMusic } from "lucide-react";
 import { LogoutButton } from "@/components/auth/LogoutButton";
 import { AppIcon } from "@/components/shared/Icon";
+import {
+  WORKSPACE_HASH_CHANGE_EVENT,
+  dispatchWorkspaceHashChange,
+  getWorkspaceNavigation,
+  normalizeHash,
+  resolveActiveWorkspaceItem,
+  type WorkspaceItemId,
+  type WorkspaceNavItem,
+} from "@/lib/workspace-navigation";
 import type { RolUsuario } from "@/lib/types";
-
-type WorkspaceItemId = "panel" | "discovery" | "projects" | "activity";
 
 interface WorkspaceNavigationProps {
   role: RolUsuario;
@@ -23,90 +30,210 @@ const icons = {
   activity: ListMusic,
 };
 
-function getNavigation(role: RolUsuario) {
-  const dashboardHref = role === "MUSICO" ? "/dashboard/musician" : "/dashboard/organizer";
-  return [
-    { id: "panel" as const, label: "Mi panel", shortLabel: "Panel", href: dashboardHref },
-    { id: "discovery" as const, label: role === "MUSICO" ? "Buscar fechas" : "Buscar bandas", shortLabel: "Buscar", href: role === "MUSICO" ? "/events" : "/projects" },
-    { id: "projects" as const, label: "Mis proyectos", shortLabel: "Proyectos", href: `${dashboardHref}#musician-projects` },
-    { id: "activity" as const, label: "Mi actividad", shortLabel: "Actividad", href: `${dashboardHref}#musician-activity` },
-  ];
-}
-
 function useActiveWorkspaceItem(role: RolUsuario): WorkspaceItemId | null {
   const pathname = usePathname();
   const [hash, setHash] = useState("");
 
   useEffect(() => {
-    const syncHash = () => setHash(window.location.hash);
-    syncHash();
-    window.addEventListener("hashchange", syncHash);
-    return () => window.removeEventListener("hashchange", syncHash);
+    const syncFromLocation = () => setHash(normalizeHash(window.location.hash));
+    const syncFromCustomEvent = (event: Event) => {
+      const customEvent = event as CustomEvent<string>;
+      setHash(normalizeHash(customEvent.detail));
+    };
+
+    syncFromLocation();
+    window.addEventListener("hashchange", syncFromLocation);
+    window.addEventListener("popstate", syncFromLocation);
+    window.addEventListener(WORKSPACE_HASH_CHANGE_EVENT, syncFromCustomEvent);
+
+    return () => {
+      window.removeEventListener("hashchange", syncFromLocation);
+      window.removeEventListener("popstate", syncFromLocation);
+      window.removeEventListener(WORKSPACE_HASH_CHANGE_EVENT, syncFromCustomEvent);
+    };
   }, [pathname]);
 
-  if (pathname === (role === "MUSICO" ? "/events" : "/projects")) return "discovery";
-  if (pathname.startsWith(role === "MUSICO" ? "/dashboard/musician" : "/dashboard/organizer")) {
-    if (hash === "#musician-projects") return "projects";
-    if (hash === "#musician-activity") return "activity";
-    return "panel";
-  }
-  return null;
+  return resolveActiveWorkspaceItem(role, pathname, hash);
 }
 
 function initials(name: string) {
-  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toLocaleUpperCase("es-AR");
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toLocaleUpperCase("es-AR");
 }
 
 export function WorkspaceNavigation({ role, user }: WorkspaceNavigationProps) {
-  const items = getNavigation(role);
+  const pathname = usePathname();
+  const items = getWorkspaceNavigation(role);
   const activeItem = useActiveWorkspaceItem(role);
+  const dashboardPath = role === "MUSICO" ? "/dashboard/musician" : "/dashboard/organizer";
+
+  function handleNavClick(item: WorkspaceNavItem, event: MouseEvent<HTMLAnchorElement>) {
+    const isSameDashboard =
+      pathname === dashboardPath &&
+      (item.href === dashboardPath || item.href.startsWith(`${dashboardPath}#`));
+
+    if (isSameDashboard) {
+      event.preventDefault();
+      if (item.hash) {
+        if (window.location.hash !== item.hash) {
+          window.history.pushState(null, "", item.href);
+        }
+        const target = document.getElementById(item.hash.slice(1));
+        target?.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        if (window.location.hash) {
+          window.history.pushState(null, "", dashboardPath);
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      dispatchWorkspaceHashChange(item.hash);
+      return;
+    }
+
+    dispatchWorkspaceHashChange(item.hash);
+  }
 
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[14.5rem] flex-col border-r border-border-subtle bg-surface lg:flex">
-        <div className="border-b border-border-subtle px-5 py-5">
-          <Link href="/" aria-label="Arma tu pogo - Inicio" className="inline-flex min-h-11 items-center gap-3 text-foreground hover:text-signal-red">
-            <Image src="/branding/arma-tu-pogo-logo.optimized.webp" alt="" width={42} height={42} className="h-10 w-10 object-contain" priority />
-            <span aria-hidden="true" className="h-7 w-px bg-border-subtle" />
-            <span className="font-display text-[1.35rem] leading-none tracking-[0.045em] uppercase">Arma tu pogo</span>
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[14.5rem] flex-col border-r border-border-subtle/80 bg-surface lg:flex">
+        {/* Brand & role header */}
+        <div className="border-b border-border-subtle/70 px-4 pb-4 pt-4">
+          <Link
+            href="/"
+            aria-label="Arma tu pogo - Inicio"
+            className="group inline-flex min-h-11 items-center gap-2.5 text-foreground transition-colors hover:text-signal-red"
+          >
+            <Image
+              src="/branding/arma-tu-pogo-logo.optimized.webp"
+              alt=""
+              width={38}
+              height={38}
+              className="h-9 w-9 shrink-0 object-contain"
+              priority
+            />
+            <span aria-hidden="true" className="h-6 w-px bg-border-subtle/80" />
+            <span className="font-display text-[1.35rem] leading-none tracking-[0.045em] uppercase">
+              Arma tu <span className="text-brand-red transition-colors group-hover:text-signal-red">pogo</span>
+            </span>
           </Link>
-          <p className="mt-4 text-xs font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+          <p className="mt-3 pl-0.5 text-[0.6875rem] font-semibold tracking-[0.18em] text-subtle-foreground uppercase">
             {role === "MUSICO" ? "Panel de músico" : "Panel de organizador"}
           </p>
         </div>
 
-        <nav aria-label="Navegación del espacio de trabajo" className="flex-1 space-y-1 px-3 py-5">
+        {/* Primary navigation */}
+        <nav aria-label="Navegación del espacio de trabajo" className="relative z-10 space-y-1.5 px-3 py-4">
           {items.map((item) => {
             const active = activeItem === item.id;
             return (
-              <Link key={item.id} href={item.href} aria-current={active ? "page" : undefined} className={`flex min-h-11 items-center gap-3 rounded-sm px-3 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-focus-ring ${active ? "bg-primary-action text-foreground" : "text-muted-foreground hover:bg-surface-hover hover:text-foreground"}`}>
-                <AppIcon icon={icons[item.id]} size="md" />
-                <span>{item.label}</span>
+              <Link
+                key={item.id}
+                href={item.href}
+                onClick={(event) => handleNavClick(item, event)}
+                aria-current={active ? "page" : undefined}
+                className={`group relative flex min-h-11 items-center gap-3 rounded-sm px-3 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-focus-ring ${
+                  active
+                    ? "border border-danger-border/45 bg-danger-bg font-semibold text-foreground"
+                    : "border border-transparent font-medium text-[#C5C1BA] hover:bg-surface-hover/80 hover:text-foreground"
+                }`}
+              >
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-y-1.5 left-0 w-[3px] rounded-r-xs bg-brand-red"
+                  />
+                )}
+                <AppIcon
+                  icon={icons[item.id]}
+                  size="md"
+                  className={
+                    active
+                      ? "text-signal-red"
+                      : "text-muted-foreground transition-colors group-hover:text-foreground"
+                  }
+                />
+                <span className="truncate">{item.label}</span>
               </Link>
             );
           })}
         </nav>
 
-        <div className="border-t border-border-subtle p-4">
-          <div className="flex min-w-0 items-center gap-3 px-1">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-elevated text-xs font-bold text-foreground" aria-hidden="true">{initials(user.name)}</span>
+        {/* Subtle monochrome rock motif in lower breathing space */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none relative mt-auto flex flex-1 items-end justify-center overflow-hidden px-6 pb-3 select-none"
+        >
+          <div
+            className="relative h-32 w-32 opacity-[0.07] grayscale"
+            style={{
+              WebkitMaskImage:
+                "linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.45) 60%, transparent 100%)",
+              maskImage:
+                "linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.45) 60%, transparent 100%)",
+            }}
+          >
+            <Image
+              src="/branding/valoracion-256.webp"
+              alt=""
+              fill
+              sizes="128px"
+              className="object-contain object-bottom"
+            />
+          </div>
+        </div>
+
+        {/* Account & logout footer */}
+        <div className="relative z-10 border-t border-border-subtle/80 bg-surface px-3 pb-3.5 pt-3.5">
+          <div className="flex min-w-0 items-center gap-2.5 px-1.5">
+            <span
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border-subtle bg-surface-elevated text-xs font-bold text-foreground"
+              aria-hidden="true"
+            >
+              {initials(user.name)}
+            </span>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-foreground">{user.name}</p>
-              <p className="truncate text-xs text-muted-foreground">Mi cuenta</p>
+              <p className="truncate text-xs text-subtle-foreground">{user.email}</p>
             </div>
           </div>
           <LogoutButton variant="workspace" />
         </div>
       </aside>
 
-      <nav aria-label={`Navegación principal ${role === "MUSICO" ? "del músico" : "del organizador"}`} className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-border-subtle bg-surface lg:hidden" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+      {/* Mobile bottom navigation */}
+      <nav
+        aria-label={`Navegación principal ${role === "MUSICO" ? "del músico" : "del organizador"}`}
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-border-subtle bg-surface lg:hidden"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      >
         {items.map((item) => {
           const active = activeItem === item.id;
           return (
-            <Link key={item.id} href={item.href} aria-current={active ? "page" : undefined} className={`relative flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 px-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring ${active ? "text-signal-red" : "text-muted-foreground hover:text-foreground"}`}>
-              <AppIcon icon={icons[item.id]} size="md" />
+            <Link
+              key={item.id}
+              href={item.href}
+              onClick={(event) => handleNavClick(item, event)}
+              aria-current={active ? "page" : undefined}
+              className={`relative flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 px-1 text-[0.7rem] transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring ${
+                active
+                  ? "bg-danger-bg/65 font-semibold text-foreground"
+                  : "font-medium text-[#C5C1BA] hover:text-foreground"
+              }`}
+            >
+              {active && (
+                <span aria-hidden="true" className="absolute inset-x-3 top-0 h-0.5 bg-brand-red" />
+              )}
+              <AppIcon
+                icon={icons[item.id]}
+                size="md"
+                className={active ? "text-signal-red" : "text-muted-foreground"}
+              />
               <span className="max-w-full truncate">{item.shortLabel}</span>
-              {active && <span aria-hidden="true" className="absolute inset-x-3 bottom-0 h-0.5 bg-signal-red" />}
             </Link>
           );
         })}
