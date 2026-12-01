@@ -13,6 +13,9 @@ export interface WorkspaceNavItem {
 export function getWorkspaceNavigation(role: RolUsuario): WorkspaceNavItem[] {
   const dashboardHref = role === "MUSICO" ? "/dashboard/musician" : "/dashboard/organizer";
   const discoveryHref = role === "MUSICO" ? "/events" : "/projects";
+  const projectsHref =
+    role === "MUSICO" ? "/dashboard/musician/projects" : `${dashboardHref}#musician-projects`;
+  const projectsHash = role === "MUSICO" ? "" : "#musician-projects";
 
   return [
     {
@@ -33,8 +36,8 @@ export function getWorkspaceNavigation(role: RolUsuario): WorkspaceNavItem[] {
       id: "projects",
       label: "Mis proyectos",
       shortLabel: "Proyectos",
-      href: `${dashboardHref}#musician-projects`,
-      hash: "#musician-projects",
+      href: projectsHref,
+      hash: projectsHash,
     },
     {
       id: "activity",
@@ -66,9 +69,17 @@ export function resolveActiveWorkspaceItem(
     return "discovery";
   }
 
+  if (
+    role === "MUSICO" &&
+    (pathname === "/dashboard/musician/projects" ||
+      pathname.startsWith("/dashboard/musician/projects/"))
+  ) {
+    return "projects";
+  }
+
   if (pathname === dashboardPath || pathname.startsWith(`${dashboardPath}/`)) {
-    if (normalizedHash === "#musician-projects") return "projects";
     if (normalizedHash === "#musician-activity") return "activity";
+    if (role !== "MUSICO" && normalizedHash === "#musician-projects") return "projects";
     return "panel";
   }
 

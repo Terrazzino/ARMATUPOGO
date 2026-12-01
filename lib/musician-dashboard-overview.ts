@@ -260,10 +260,19 @@ export function buildMusicianDashboardOverview(input: {
       status: contract.estado,
     }));
 
-  const compactProjects = [...input.projects].sort((a, b) => {
-    if (a.estaActivo !== b.estaActivo) return a.estaActivo ? -1 : 1;
-    return a.nombre.localeCompare(b.nombre, "es-AR");
-  });
+  const compactProjects: DashboardProjectInput[] = input.projects
+    .map((project) => ({
+      id: project.id,
+      nombre: project.nombre,
+      genero: project.genero,
+      ciudad: project.ciudad ?? null,
+      imagenUrl: project.imagenUrl ?? null,
+      estaActivo: project.estaActivo,
+    }))
+    .sort((a, b) => {
+      if (a.estaActivo !== b.estaActivo) return a.estaActivo ? -1 : 1;
+      return a.nombre.localeCompare(b.nombre, "es-AR");
+    });
 
   return {
     metrics: {

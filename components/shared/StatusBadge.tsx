@@ -63,6 +63,10 @@ const STATUS_MAP: Record<string, StatusPresentation> = {
   // Oportunidad de músico en cartelera
   DISPONIBLE: { label: "Disponible", tone: "neutral", icon: Info },
   Disponible: { label: "Disponible", tone: "neutral", icon: Info },
+
+  // Proyectos musicales
+  Activo: { label: "Activo", tone: "success", icon: CheckCircle2 },
+  Inactivo: { label: "Inactivo", tone: "neutral", icon: MinusCircle },
 };
 
 export function resolveStatusPresentation(status: string): StatusPresentation {

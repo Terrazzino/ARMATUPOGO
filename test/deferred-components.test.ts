@@ -46,10 +46,15 @@ describe("límites de carga diferida", () => {
 
   it("no vuelve a incluir los formularios de creación en los dashboards iniciales", () => {
     const musicianDashboard = source("app/dashboard/musician/page.tsx");
+    const musicianOverview = source("components/dashboard/MusicianDashboardOverview.tsx");
+    const musicianProjectsView = source("components/projects/MusicianProjectsView.tsx");
     const organizerDashboard = source("app/dashboard/organizer/page.tsx");
 
-    expect(musicianDashboard).toContain("DeferredCreateProjectModal");
     expect(musicianDashboard).not.toContain('from "@/components/projects/CreateProjectModal"');
+    expect(musicianOverview).toContain("DeferredCreateProjectModal");
+    expect(musicianOverview).not.toContain('from "@/components/projects/CreateProjectModal"');
+    expect(musicianProjectsView).toContain("DeferredCreateProjectModal");
+    expect(musicianProjectsView).not.toContain('from "@/components/projects/CreateProjectModal"');
     expect(organizerDashboard).toContain("DeferredCreateEventModal");
     expect(organizerDashboard).not.toContain('from "@/components/events/CreateEventModal"');
   });

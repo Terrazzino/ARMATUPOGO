@@ -171,10 +171,12 @@ body {
   caret-color: var(--color-signal-red);
 }
 
-/* Global keyboard focus fallback (zero specificity so component focus styles still compose cleanly) */
-:where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 2px;
+/* Global keyboard focus fallback inside @layer base so @layer components can customize cleanly */
+@layer base {
+  :where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
 }
 
 /* Shared visual system. Evolved progressively toward Rock Editorial Premium. */
@@ -312,8 +314,19 @@ body {
   }
 
   .atp-field:focus-visible {
-    border-color: var(--color-signal-red);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus-ring) 25%, transparent);
+    border-color: var(--color-focus-ring);
+    box-shadow: 0 0 0 1px var(--color-focus-ring);
+    outline: none;
+  }
+
+  .atp-field[aria-invalid="true"] {
+    border-color: var(--color-danger-text);
+    background: color-mix(in srgb, var(--color-danger-bg) 55%, var(--color-surface));
+  }
+
+  .atp-field[aria-invalid="true"]:focus-visible {
+    border-color: var(--color-danger-text);
+    box-shadow: 0 0 0 1.5px var(--color-danger-text);
     outline: none;
   }
 
@@ -413,6 +426,28 @@ body {
     overflow-y: auto;
     padding: clamp(1.125rem, 3vw, 1.5rem);
     box-shadow: var(--shadow-modal);
+  }
+
+  .atp-modal-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-subtle) transparent;
+  }
+
+  .atp-modal-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .atp-modal-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .atp-modal-scroll::-webkit-scrollbar-thumb {
+    border-radius: 3px;
+    background: var(--color-border-subtle);
+  }
+
+  .atp-modal-scroll::-webkit-scrollbar-thumb:hover {
+    background: var(--color-border-control);
   }
 
   .atp-feedback,

@@ -13,12 +13,13 @@ const FOCUSABLE_SELECTOR = [
   "[tabindex]:not([tabindex='-1'])",
 ].join(", ");
 
-export type ModalSize = "sm" | "md" | "lg";
+export type ModalSize = "sm" | "md" | "lg" | "xl";
 
 const SIZE_CLASSES: Record<ModalSize, string> = {
   sm: "max-w-md",
   md: "max-w-xl",
   lg: "max-w-2xl",
+  xl: "max-w-3xl",
 };
 
 export interface ModalProps {
@@ -30,6 +31,8 @@ export interface ModalProps {
   headerMeta?: ReactNode;
   closeLabel?: string;
   size?: ModalSize;
+  /** En pantallas chicas (<sm) se presenta a pantalla completa para formularios extensos. */
+  mobileFullscreen?: boolean;
   /** Bloquea Escape, click en backdrop y botón cerrar mientras hay una operación en curso. */
   busy?: boolean;
   /** Protege cambios sin guardar evitando cierre accidental por backdrop/Escape sin confirmación. */
@@ -65,6 +68,7 @@ export function Modal({
   headerMeta,
   closeLabel = "Cerrar diálogo",
   size = "md",
+  mobileFullscreen = false,
   busy = false,
   dirty = false,
   returnFocusRef,
@@ -194,7 +198,7 @@ export function Modal({
 
   return (
     <div
-      className="atp-modal-backdrop"
+      className={`atp-modal-backdrop ${mobileFullscreen ? "!p-0 !overflow-hidden sm:!p-4 sm:!overflow-y-auto" : ""}`}
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
@@ -208,7 +212,11 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={subtitle ? subtitleId : undefined}
-        className={`flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden rounded-md border border-border-subtle bg-surface text-foreground shadow-[var(--shadow-modal)] ${SIZE_CLASSES[size]}`}
+        className={`flex w-full flex-col overflow-hidden bg-surface text-foreground shadow-[var(--shadow-modal)] ${
+          mobileFullscreen
+            ? "h-[100dvh] max-h-[100dvh] rounded-none border-0 sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:rounded-md sm:border sm:border-border-subtle"
+            : "max-h-[calc(100dvh-2rem)] rounded-md border border-border-subtle"
+        } ${SIZE_CLASSES[size]}`}
       >
         <header className="flex shrink-0 items-start justify-between gap-4 border-b border-border-subtle px-5 py-4 sm:px-6">
           <div className="min-w-0">
@@ -263,12 +271,16 @@ export function Modal({
           </div>
         )}
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5">
+        <div className="atp-modal-scroll min-h-0 flex-1 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5">
           {children}
         </div>
 
         {footer && (
-          <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border-subtle bg-surface px-5 py-3.5 sm:px-6">
+          <footer
+            className={`flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border-subtle bg-surface px-5 py-3.5 sm:px-6 ${
+              mobileFullscreen ? "pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:pb-3.5" : ""
+            }`}
+          >
             {footer}
           </footer>
         )}

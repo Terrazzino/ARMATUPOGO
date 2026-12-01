@@ -21,6 +21,7 @@ import type { RolUsuario } from "@/lib/types";
 interface WorkspaceNavigationProps {
   role: RolUsuario;
   user: { name: string; email: string };
+  activeItemOverride?: WorkspaceItemId;
 }
 
 const icons = {
@@ -66,10 +67,15 @@ function initials(name: string) {
     .toLocaleUpperCase("es-AR");
 }
 
-export function WorkspaceNavigation({ role, user }: WorkspaceNavigationProps) {
+export function WorkspaceNavigation({
+  role,
+  user,
+  activeItemOverride,
+}: WorkspaceNavigationProps) {
   const pathname = usePathname();
   const items = getWorkspaceNavigation(role);
-  const activeItem = useActiveWorkspaceItem(role);
+  const detectedActiveItem = useActiveWorkspaceItem(role);
+  const activeItem = activeItemOverride ?? detectedActiveItem;
   const dashboardPath = role === "MUSICO" ? "/dashboard/musician" : "/dashboard/organizer";
 
   function handleNavClick(item: WorkspaceNavItem, event: MouseEvent<HTMLAnchorElement>) {

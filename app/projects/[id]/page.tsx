@@ -24,8 +24,9 @@ import { Footer } from "@/components/shared/Footer";
 import { AppIcon } from "@/components/shared/Icon";
 import { Navbar } from "@/components/shared/Navbar";
 import { ShareButton } from "@/components/shared/ShareButton";
+import { AuthenticatedShell } from "@/components/workspace/AuthenticatedShell";
 import { getAuthenticatedUserForRender as getCurrentUser } from "@/lib/auth-render";
-import { formatCurrencyArs } from "@/lib/formatters";
+import { formatProjectCacheArs, type DecimalLike } from "@/lib/decimal";
 import {
   buildProjectDetailForViewer,
   getOperationalProjectDetailForRender,
@@ -197,10 +198,9 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
     reputation.total > 0 ? computeRatingDistribution(reputation.ratings) : [];
   const organizerEvents = user?.rol === "ORGANIZADOR" ? await getMyEvents() : [];
 
-  const operationalCache =
-    operational?.cacheAproximado && Number(operational.cacheAproximado.toString()) > 0
-      ? formatCurrencyArs(operational.cacheAproximado as number | string | { toString(): string })
-      : null;
+  const operationalCache = formatProjectCacheArs(
+    operational?.cacheAproximado as DecimalLike | null | undefined
+  );
 
   const displayedLocation = project.ciudad?.trim() || project.ubicacion?.trim() || "";
   const description = project.descripcion?.trim() || "";
@@ -220,12 +220,10 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
   const showHiringSidebar = Boolean(
     user?.rol === "ORGANIZADOR" || isOwner || !user
   );
+  const isOwnerMusician = Boolean(isOwner && user?.rol === "MUSICO");
 
-  return (
-    <div className="atp-page flex min-h-screen flex-col bg-canvas">
-      <Navbar variant={user ? "dashboard" : "public"} />
-
-      <main className="home-editorial-surface relative flex-1 overflow-x-clip">
+  const mainContent = (
+    <main className="home-editorial-surface relative flex-1 overflow-x-clip">
         {/* Decoración periférica aprobada solo en desktop amplio */}
         <div
           aria-hidden="true"
@@ -248,15 +246,26 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
           />
         </div>
 
-        <div className="atp-editorial-container relative z-10 py-6 sm:py-8 md:py-10">
+        <div
+          className={`${
+            isOwnerMusician ? "atp-workspace-container" : "atp-editorial-container"
+          } relative z-10 py-6 sm:py-8 md:py-10`}
+        >
           {/* 1. Navegación discreta de retorno */}
-          <nav aria-label="Volver a bandas y proyectos" className="mb-5 sm:mb-6">
+          <nav
+            aria-label={
+              isOwnerMusician ? "Volver a mis proyectos" : "Volver a bandas y proyectos"
+            }
+            className="mb-5 sm:mb-6"
+          >
             <Link
-              href="/projects"
+              href={isOwnerMusician ? "/dashboard/musician/projects" : "/projects"}
               className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
               <AppIcon icon={ArrowLeft} size="sm" />
-              <span>Volver a bandas y proyectos</span>
+              <span>
+                {isOwnerMusician ? "Volver a mis proyectos" : "Volver a bandas y proyectos"}
+              </span>
             </Link>
           </nav>
 
@@ -487,10 +496,10 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
                     </div>
 
                     <Link
-                      href="/dashboard/musician"
+                      href="/dashboard/musician/projects"
                       className="atp-button atp-button-secondary mt-5 w-full text-sm font-semibold"
                     >
-                      <span>Administrar en mi panel</span>
+                      <span>Administrar en mis proyectos</span>
                       <AppIcon icon={ArrowRight} size="sm" />
                     </Link>
                   </>
@@ -646,7 +655,25 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
           </div>
         </div>
       </main>
+  );
 
+  if (isOwnerMusician && user) {
+    return (
+      <AuthenticatedShell
+        role={user.rol}
+        user={{ name: `${user.nombre} ${user.apellido}`, email: user.email }}
+        sectionTitle="Perfil público"
+        activeItemOverride="projects"
+      >
+        {mainContent}
+      </AuthenticatedShell>
+    );
+  }
+
+  return (
+    <div className="atp-page flex min-h-screen flex-col bg-canvas">
+      <Navbar variant={user ? "dashboard" : "public"} />
+      {mainContent}
       <Footer variant="compact" container="editorial" />
     </div>
   );

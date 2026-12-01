@@ -87,6 +87,8 @@ describe("StatusBadge — renderizado y categorías semánticas de DESIGN.md", (
 
     expect(resolveStatusPresentation("CANCELADA").tone).toBe("neutral");
     expect(resolveStatusPresentation("CONTRAOFERTADA").tone).toBe("neutral");
+    expect(resolveStatusPresentation("Activo").tone).toBe("success");
+    expect(resolveStatusPresentation("Inactivo").tone).toBe("neutral");
   });
 
   it("renderiza texto explícito, icono decorativo aria-hidden y forma rectangular sin rounded-full", () => {

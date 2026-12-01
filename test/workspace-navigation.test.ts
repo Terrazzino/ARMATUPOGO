@@ -16,7 +16,10 @@ describe("workspace navigation resolution", () => {
 
   it("resolves active musician destinations across routes and anchors", () => {
     expect(resolveActiveWorkspaceItem("MUSICO", "/dashboard/musician", "")).toBe("panel");
-    expect(resolveActiveWorkspaceItem("MUSICO", "/dashboard/musician", "#musician-projects")).toBe(
+    expect(resolveActiveWorkspaceItem("MUSICO", "/dashboard/musician/projects", "")).toBe(
+      "projects"
+    );
+    expect(resolveActiveWorkspaceItem("MUSICO", "/dashboard/musician/projects/new", "")).toBe(
       "projects"
     );
     expect(resolveActiveWorkspaceItem("MUSICO", "/dashboard/musician", "#musician-activity")).toBe(
@@ -30,7 +33,7 @@ describe("workspace navigation resolution", () => {
 
   it("resolves non-redundant header section titles for each musician surface", () => {
     expect(resolveWorkspaceSectionTitle("MUSICO", "/dashboard/musician", "")).toBe("Mi panel");
-    expect(resolveWorkspaceSectionTitle("MUSICO", "/dashboard/musician", "#musician-projects")).toBe(
+    expect(resolveWorkspaceSectionTitle("MUSICO", "/dashboard/musician/projects", "")).toBe(
       "Mis proyectos"
     );
     expect(resolveWorkspaceSectionTitle("MUSICO", "/dashboard/musician", "#musician-activity")).toBe(
@@ -47,7 +50,7 @@ describe("workspace navigation resolution", () => {
     expect(items.map((item) => item.href)).toEqual([
       "/dashboard/musician",
       "/events",
-      "/dashboard/musician#musician-projects",
+      "/dashboard/musician/projects",
       "/dashboard/musician#musician-activity",
     ]);
   });

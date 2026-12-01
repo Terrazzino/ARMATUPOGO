@@ -30,8 +30,18 @@ import type { RolUsuario } from "@/lib/types";
 import { findPublicProjectDetailById } from "@/lib/public-detail-data";
 import { getOwnedProjectImagePath } from "@/lib/project-image";
 import { removeProjectImage, uploadProjectImage } from "@/lib/services/project-image-storage";
+import { serializeDecimalToNumber, type DecimalLike } from "@/lib/decimal";
 
 type ProjectImageAction = "keep" | "replace" | "remove";
+
+function serializeProjectRecord<T extends { cacheAproximado?: DecimalLike | null }>(
+  project: T
+): Omit<T, "cacheAproximado"> & { cacheAproximado: number | null } {
+  return {
+    ...project,
+    cacheAproximado: serializeDecimalToNumber(project.cacheAproximado),
+  };
+}
 
 function parseProjectId(id: string) {
   const result = projectIdSchema.safeParse(id);
@@ -148,11 +158,12 @@ export async function createProject(input: ProyectoMusicalInput | FormData) {
     provisionalOwnerId = null;
 
     revalidatePath("/dashboard/musician");
+    revalidatePath("/dashboard/musician/projects");
     revalidatePath("/projects");
 
     return {
       success: true,
-      data: project,
+      data: serializeProjectRecord(project),
     };
   } catch (error) {
     if (uploadedPath) await removeProjectImage(uploadedPath);
@@ -235,11 +246,12 @@ export async function updateProject(id: string, input: Partial<ProyectoMusicalIn
     }
 
     revalidatePath("/dashboard/musician");
+    revalidatePath("/dashboard/musician/projects");
     revalidatePath(`/projects/${projectId}`);
 
     return {
       success: true,
-      data: updated,
+      data: serializeProjectRecord(updated),
       ...(warning && { warning }),
     };
   } catch (error) {
@@ -277,10 +289,11 @@ export async function toggleProjectStatus(id: string) {
     });
 
     revalidatePath("/dashboard/musician");
+    revalidatePath("/dashboard/musician/projects");
 
     return {
       success: true,
-      data: updated,
+      data: serializeProjectRecord(updated),
     };
   } catch (error) {
     const normalized = normalizeError(error);
@@ -299,10 +312,12 @@ export async function getMyProjects() {
   const user = await requireAuthenticatedUserForRender();
   requireRole(user, "MUSICO");
 
-  return prisma.proyectoMusical.findMany({
+  const projects = await prisma.proyectoMusical.findMany({
     where: { usuarioId: user.id },
     orderBy: { creadoEn: "desc" },
   });
+
+  return projects.map((project) => serializeProjectRecord(project));
 }
 
 /**

@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -220,16 +221,26 @@ describe("Server Actions de proyectos", () => {
     expect(mocks.deleteMany).toHaveBeenCalledOnce();
   });
 
-  it("lista solamente proyectos propios", async () => {
+  it("lista solamente proyectos propios y serializa cacheAproximado Decimal a number | null", async () => {
     const musician = user();
     mocks.requireAuthenticatedUser.mockResolvedValue(musician);
-    mocks.findMany.mockResolvedValue([]);
+    mocks.findMany.mockResolvedValue([
+      { ...project(musician.id), cacheAproximado: new Prisma.Decimal("150000") },
+      { ...project(musician.id), cacheAproximado: new Prisma.Decimal(0) },
+      { ...project(musician.id), cacheAproximado: null },
+    ]);
 
-    await getMyProjects();
+    const result = await getMyProjects();
 
     expect(mocks.findMany).toHaveBeenCalledWith(
       expect.objectContaining({ where: { usuarioId: musician.id } })
     );
+    expect(result.map((item) => item.cacheAproximado)).toEqual([150000, 0, null]);
+    expect(
+      result.every(
+        (item) => typeof item.cacheAproximado === "number" || item.cacheAproximado === null
+      )
+    ).toBe(true);
   });
 
   it("actualiza un proyecto propio usando ownership en la consulta", async () => {

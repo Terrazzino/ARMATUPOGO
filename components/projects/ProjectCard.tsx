@@ -1,9 +1,10 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, MapPin } from "lucide-react";
+import { ArrowRight, ExternalLink, MapPin } from "lucide-react";
 import { DeferredEditProjectModal } from "@/components/projects/DeferredEditProjectModal";
+import { ProjectImage } from "@/components/projects/ProjectImage";
 import { AppIcon } from "@/components/shared/Icon";
-import { formatCurrencyArs } from "@/lib/formatters";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import { formatProjectCacheArs, serializeDecimalToNumber } from "@/lib/decimal";
 
 interface ProjectCardProject {
   id: string;
@@ -25,6 +26,8 @@ interface ProjectCardProject {
   } | null;
 }
 
+export type DashboardProjectCardProject = ProjectCardProject & { estaActivo: boolean };
+
 type ProjectCardProps =
   | {
       project: ProjectCardProject;
@@ -33,7 +36,7 @@ type ProjectCardProps =
       showCache?: boolean;
     }
   | {
-      project: ProjectCardProject & { estaActivo: boolean };
+      project: DashboardProjectCardProject;
       variant: "dashboard";
     };
 
@@ -46,130 +49,112 @@ export function EditorialProjectVisual({
   nombre: string;
   prioritizeImage?: boolean;
 }) {
-  if (imagenUrl) {
-    return (
-      <div className="flex h-full w-full items-center justify-center bg-[#0E0E0D] p-2">
-        {/* Las imágenes de proyectos pueden provenir de hosts externos no configurables. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={imagenUrl}
-          alt={`Imagen de ${nombre}`}
-          loading={prioritizeImage ? "eager" : "lazy"}
-          fetchPriority={prioritizeImage ? "high" : "auto"}
-          decoding={prioritizeImage ? "sync" : "async"}
-          className="max-h-full max-w-full object-contain transition-transform duration-200 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-        />
-      </div>
-    );
-  }
-
   return (
-    <div
-      aria-hidden="true"
-      className="relative h-full w-full overflow-hidden bg-[#0E0E0D]"
-    >
-      <Image
-        src="/branding/editorial/project-placeholder.webp"
-        alt=""
-        fill
-        sizes="(max-width: 639px) 32vw, (max-width: 1023px) 50vw, 25vw"
-        className="object-cover transition-transform duration-200 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-      />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-center bg-gradient-to-t from-[#0D0D0C]/90 via-[#0D0D0C]/55 to-transparent px-2 pt-7 pb-2 sm:pt-10 sm:pb-2.5">
-        <span className="atp-mono text-[0.6rem] font-medium tracking-[0.12em] text-foreground/80 uppercase sm:text-[0.6875rem]">
-          Sin imagen
-        </span>
-      </div>
-    </div>
+    <ProjectImage
+      src={imagenUrl}
+      alt={`Imagen de ${nombre}`}
+      fit="contain"
+      prioritize={prioritizeImage}
+      showEmptyLabel
+      className="transition-transform duration-200 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+      placeholderClassName="transition-transform duration-200 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+    />
   );
 }
 
 export function ProjectCard(props: ProjectCardProps) {
   if (props.variant === "dashboard") {
     const { project } = props;
-    const cacheAmount = project.cacheAproximado == null
-      ? null
-      : Number(project.cacheAproximado.toString());
-    const hasCache = cacheAmount !== null && Number.isFinite(cacheAmount) && cacheAmount > 0;
+    const cacheAmount = serializeDecimalToNumber(project.cacheAproximado);
+    const formattedCache = formatProjectCacheArs(cacheAmount);
+
+    const editableProject = {
+      id: project.id,
+      nombre: project.nombre,
+      genero: project.genero,
+      descripcion: project.descripcion ?? "",
+      cacheAproximado: cacheAmount,
+      ciudad: project.ciudad ?? "",
+      imagenUrl: project.imagenUrl ?? "",
+      spotifyUrl: project.spotifyUrl ?? "",
+      youtubeUrl: project.youtubeUrl ?? "",
+      instagramUrl: project.instagramUrl ?? "",
+      sitioWebUrl: project.sitioWebUrl ?? "",
+      enlacesPersonalizados: Array.isArray(project.enlacesPersonalizados)
+        ? project.enlacesPersonalizados.filter(
+            (link): link is { title: string; url: string } =>
+              Boolean(link) &&
+              typeof link === "object" &&
+              "title" in link &&
+              "url" in link &&
+              typeof link.title === "string" &&
+              typeof link.url === "string"
+          )
+        : [],
+    };
 
     return (
-      <article className="atp-card group grid w-full max-w-[27.5rem] min-w-0 grid-cols-[6.5rem_minmax(0,1fr)] place-self-start overflow-hidden sm:grid-cols-[8.5rem_minmax(0,1fr)] lg:grid-cols-[10.5rem_minmax(0,1fr)]">
-        <div className="aspect-square w-full self-start border-r border-neutral-800 bg-neutral-950">
-          {project.imagenUrl ? (
-            // Las imágenes de proyectos pueden provenir de hosts externos no configurables.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={project.imagenUrl}
-              alt={`Imagen de ${project.nombre}`}
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-contain"
-            />
-          ) : (
-            <div className="grid h-full w-full place-items-center bg-neutral-900 px-2 text-center">
-              <span className="text-[0.6rem] font-semibold uppercase leading-tight tracking-[0.1em] text-neutral-600 sm:text-xs sm:tracking-[0.14em]">
-                Sin imagen del proyecto
-              </span>
-            </div>
-          )}
-        </div>
-
-        <div className="flex min-w-0 flex-col p-3">
-          <h3 className="atp-heading truncate text-[1.35rem] sm:text-[1.5rem]" title={project.nombre}>
-            {project.nombre}
-          </h3>
-
-          <p className="mt-1 line-clamp-1 text-sm leading-snug text-neutral-400">
-            {project.descripcion || project.genero}
-          </p>
-
-          <dl className="mt-2 space-y-1 border-t border-neutral-800 pt-2 text-xs sm:text-sm">
-            <div className="flex items-center justify-between gap-2">
-              <dt className="text-neutral-500">Estado</dt>
-              <dd className={project.estaActivo ? "shrink-0 font-semibold text-emerald-400" : "shrink-0 font-semibold text-neutral-500"}>
-                {project.estaActivo ? "● Activo" : "○ Inactivo"}
-              </dd>
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <dt className="text-neutral-500">Caché orientativo</dt>
-              <dd className="shrink-0 font-semibold text-neutral-200">
-                {hasCache
-                  ? `$${cacheAmount.toLocaleString("es-AR")}`
-                  : "Sin definir"}
-              </dd>
-            </div>
-          </dl>
-
-          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-neutral-800 pt-2 [&_.atp-button]:min-h-9 [&_.atp-button]:px-3 [&_.atp-button]:text-xs">
-            <Link
-              href={`/projects/${project.id}`}
-              className="inline-flex min-h-9 items-center text-xs font-bold text-red-400 underline-offset-4 hover:text-red-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 sm:text-sm"
-            >
-              Ver perfil público →
-            </Link>
-            <DeferredEditProjectModal
-              project={{
-                id: project.id,
-                nombre: project.nombre,
-                genero: project.genero,
-                descripcion: project.descripcion ?? "",
-                cacheAproximado: project.cacheAproximado ? Number(project.cacheAproximado.toString()) : null,
-                ciudad: project.ciudad ?? "",
-                imagenUrl: project.imagenUrl ?? "",
-                spotifyUrl: project.spotifyUrl ?? "",
-                youtubeUrl: project.youtubeUrl ?? "",
-                instagramUrl: project.instagramUrl ?? "",
-                sitioWebUrl: project.sitioWebUrl ?? "",
-                enlacesPersonalizados: Array.isArray(project.enlacesPersonalizados)
-                  ? project.enlacesPersonalizados.filter(
-                      (link): link is { title: string; url: string } =>
-                        Boolean(link) && typeof link === "object" && "title" in link && "url" in link &&
-                        typeof link.title === "string" && typeof link.url === "string"
-                    )
-                  : [],
-              }}
+      <article className="group flex h-full min-w-0 flex-col rounded-md border border-border-subtle/90 bg-surface p-3.5 transition-colors hover:border-border-control">
+        <div className="flex min-w-0 flex-1 items-start gap-3 sm:gap-3.5">
+          <div className="relative aspect-square h-[5.25rem] w-[5.25rem] shrink-0 overflow-hidden rounded-sm border border-border-subtle/80 bg-[#0E0E0D] min-[390px]:h-[5.75rem] min-[390px]:w-[5.75rem] sm:h-[6.75rem] sm:w-[6.75rem]">
+            <EditorialProjectVisual
+              imagenUrl={project.imagenUrl}
+              nombre={project.nombre}
             />
           </div>
+
+          <div className="flex min-w-0 flex-1 flex-col self-stretch">
+            <div className="flex flex-col items-start gap-1.5 min-[380px]:flex-row min-[380px]:items-start min-[380px]:justify-between min-[380px]:gap-2">
+              <div className="min-w-0 flex-1">
+                <h2
+                  className="font-display line-clamp-2 text-[1.45rem] leading-[0.96] tracking-[0.02em] text-foreground uppercase sm:text-[1.65rem]"
+                  title={project.nombre}
+                >
+                  {project.nombre}
+                </h2>
+                <p className="mt-0.5 truncate text-xs text-muted-foreground sm:text-sm">
+                  {project.genero}
+                </p>
+              </div>
+              <StatusBadge
+                status={project.estaActivo ? "Activo" : "Inactivo"}
+                className="shrink-0"
+              />
+            </div>
+
+            <div className="mt-auto pt-2.5">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 border-t border-border-subtle/60 pt-2">
+                <span className="text-xs text-subtle-foreground">Caché orientativo</span>
+                <span
+                  className={`atp-mono text-sm font-semibold sm:text-[0.95rem] ${
+                    formattedCache ? "text-foreground" : "text-subtle-foreground"
+                  }`}
+                >
+                  {formattedCache ?? "Sin definir"}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-3 flex flex-col gap-2 border-t border-border-subtle/60 pt-2.5 min-[380px]:flex-row min-[380px]:items-center">
+          <div className="min-[380px]:flex-1 [&>button.atp-button]:min-h-11 [&>button.atp-button]:w-full [&>button.atp-button]:px-3 [&>button.atp-button]:text-xs sm:[&>button.atp-button]:min-h-10 sm:[&>button.atp-button]:text-sm">
+            <DeferredEditProjectModal project={editableProject} />
+          </div>
+
+          {project.estaActivo ? (
+            <Link
+              href={`/projects/${project.id}`}
+              className="atp-button min-h-11 w-full border border-border-subtle/80 bg-transparent px-3 text-xs font-medium text-muted-foreground transition-colors hover:border-border-control hover:bg-surface-hover hover:text-foreground min-[380px]:flex-1 sm:min-h-10 sm:text-sm"
+            >
+              <AppIcon icon={ExternalLink} size="sm" />
+              <span>Ver perfil público</span>
+            </Link>
+          ) : (
+            <p className="flex min-h-11 items-center justify-center rounded-sm border border-border-subtle/50 bg-canvas/40 px-3 text-xs text-subtle-foreground min-[380px]:flex-1 sm:min-h-10">
+              Perfil público no visible
+            </p>
+          )}
         </div>
       </article>
     );
@@ -179,12 +164,8 @@ export function ProjectCard(props: ProjectCardProps) {
   const genre = project.genero.trim();
   const city = project.ciudad?.trim() || "";
   const description = project.descripcion?.trim() || "";
-  const formattedCache = showCache ? formatCurrencyArs(project.cacheAproximado) : null;
-  const cacheNumeric =
-    showCache && project.cacheAproximado != null
-      ? Number(project.cacheAproximado.toString())
-      : null;
-  const hasCache = Boolean(formattedCache && cacheNumeric !== null && cacheNumeric > 0);
+  const formattedCache = showCache ? formatProjectCacheArs(project.cacheAproximado) : null;
+  const hasCache = Boolean(formattedCache);
 
   return (
     <article className="group grid min-w-0 grid-cols-[32%_minmax(0,1fr)] gap-3.5 border-b border-border-subtle/70 pb-4 sm:flex sm:h-full sm:flex-col sm:gap-0">

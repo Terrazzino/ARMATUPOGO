@@ -13,6 +13,7 @@ import {
   Search,
 } from "lucide-react";
 import { DeferredCreateProjectModal } from "@/components/projects/DeferredCreateProjectModal";
+import { ProjectImage } from "@/components/projects/ProjectImage";
 import { RockStarRating } from "@/components/ratings/RockStarRating";
 import { AppIcon } from "@/components/shared/Icon";
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -46,7 +47,7 @@ function getDateStampParts(dateInput: Date | string) {
 }
 
 function jumpToDashboardSection(
-  sectionId: "musician-projects" | "musician-activity",
+  sectionId: "musician-activity",
   activityTab?: "confirmed" | "pending" | "finished" | "cancelled"
 ) {
   const hash = `#${sectionId}`;
@@ -437,14 +438,13 @@ export function MusicianDashboardOverview({
             >
               Mis proyectos
             </h2>
-            <button
-              type="button"
-              onClick={() => jumpToDashboardSection("musician-projects")}
+            <Link
+              href="/dashboard/musician/projects"
               className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-signal-red transition-colors hover:text-signal-red-hover"
             >
               <span>Administrar</span>
               <AppIcon icon={ArrowRight} size="sm" />
-            </button>
+            </Link>
           </div>
 
           {visibleCompactProjects.length === 0 ? (
@@ -468,16 +468,12 @@ export function MusicianDashboardOverview({
                         aria-label={`Ver perfil de ${project.nombre}`}
                         className="relative block h-11 w-11 shrink-0 overflow-hidden rounded-xs border border-border-subtle/80 bg-[#0E0E0D]"
                       >
-                        <Image
-                          src={project.imagenUrl || "/branding/editorial/project-placeholder.webp"}
+                        <ProjectImage
+                          src={project.imagenUrl}
                           alt=""
-                          fill
+                          fit="cover"
                           sizes="44px"
-                          className={
-                            project.imagenUrl
-                              ? "object-cover"
-                              : "object-cover opacity-80"
-                          }
+                          placeholderClassName="opacity-80"
                         />
                       </Link>
                       <div className="min-w-0">
@@ -507,21 +503,19 @@ export function MusicianDashboardOverview({
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => jumpToDashboardSection("musician-projects")}
+                    <Link
+                      href="/dashboard/musician/projects"
                       className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-sm border border-border-subtle/80 px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:border-border-control hover:text-foreground"
                     >
                       <span>Gestionar</span>
-                    </button>
+                    </Link>
                   </li>
                 ))}
               </ul>
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle/70 pt-3.5">
-                <button
-                  type="button"
-                  onClick={() => jumpToDashboardSection("musician-projects")}
+                <Link
+                  href="/dashboard/musician/projects"
                   className="inline-flex min-h-9 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <span>
@@ -530,7 +524,7 @@ export function MusicianDashboardOverview({
                       : "Ir a gestión completa"}
                   </span>
                   <AppIcon icon={ArrowRight} size="sm" className="h-3.5 w-3.5" />
-                </button>
+                </Link>
                 <DeferredCreateProjectModal />
               </div>
             </>
